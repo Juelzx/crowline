@@ -82,7 +82,7 @@ internal fun HistoryScreen(
     onOpen: (MissionListItem) -> Unit,
     onBack: () -> Unit,
     onNewLine: () -> Unit,
-    onDelete: (missionId: Long) -> Unit = {},
+    onDelete: (missionId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -332,6 +332,7 @@ private fun HistoryScreenPreview() {
             onOpen = {},
             onBack = {},
             onNewLine = {},
+            onDelete = {},
         )
     }
 }

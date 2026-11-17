@@ -80,8 +80,8 @@ internal fun ResultScreen(
     onOpenHistory: () -> Unit,
     onNewLine: () -> Unit,
     onWalkAgain: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    onDelete: () -> Unit = {},
 ) {
     val progress = uiState.progress
     var confirmDelete by rememberSaveable { mutableStateOf(false) }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash: the adaptive icon on the theme's background. -->
+    <style name="Theme.Crowline" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/crowline_window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/crowline_window_background</item>
+    </style>
+</resources>
