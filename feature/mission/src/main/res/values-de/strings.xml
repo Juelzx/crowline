@@ -45,7 +45,7 @@
     <string name="feature_mission_resume">Fortsetzen</string>
     <string name="feature_mission_pause">Pause</string>
     <string name="feature_mission_abort">Abbrechen</string>
-    <string name="feature_mission_done">Zur Karte</string>
+    <string name="feature_mission_done">Auswertung ansehen</string>
     <string name="feature_mission_abort_title">Mission abbrechen?</string>
     <string name="feature_mission_abort_text">Der Versuch endet und kann nicht fortgesetzt werden. Der bisher gelaufene Track bleibt gespeichert.</string>
     <string name="feature_mission_abort_confirm">Abbrechen</string>

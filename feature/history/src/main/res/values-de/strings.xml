@@ -1,4 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_history_empty">Noch keine Missionen</string>
+    <string name="feature_history_title">Missionen</string>
+    <string name="feature_history_back">Zurück</string>
+    <string name="feature_history_empty">Hier gibt es noch keine Missionen. Zieh deine erste Linie!</string>
+    <string name="feature_history_new_line">Neue Linie</string>
+    <string name="feature_history_untitled">Gerade Linie</string>
+    <string name="feature_history_filter_all">Alle</string>
+    <string name="feature_history_filter_open">Offen</string>
+    <string name="feature_history_filter_done">Beendet</string>
+    <string name="feature_history_status_planned">Geplant</string>
+    <string name="feature_history_status_active">Läuft</string>
+    <string name="feature_history_status_paused">Pausiert</string>
+    <string name="feature_history_status_finished">Beendet</string>
+    <string name="feature_history_status_aborted">Abgebrochen</string>
+    <string name="feature_history_meta">%1$s · %2$s</string>
+    <string name="feature_history_percent">%1$d %%</string>
+    <string name="feature_history_within_25">innerhalb 25 m</string>
+    <string name="feature_history_continue">Weiterlaufen →</string>
+
+    <string name="feature_history_not_found">Mission nicht gefunden</string>
+    <string name="feature_history_all_missions">Alle Missionen</string>
+    <string name="feature_history_result_meta">%1$s · %2$s · %3$d Etappen</string>
+    <string name="feature_history_hero_hint">der Strecke innerhalb von 25 m um die Linie</string>
+    <string name="feature_history_hero_empty">Keine Wertung: Punkt A wurde nie erreicht.</string>
+    <string name="feature_history_bands">Abweichungsbänder</string>
+    <string name="feature_history_band_label">≤ %1$d m</string>
+    <string name="feature_history_stat_max">Max.</string>
+    <string name="feature_history_stat_average">Ø Abweichung</string>
+    <string name="feature_history_stat_duration">Laufzeit</string>
+    <string name="feature_history_meters">%1$d m</string>
+    <string name="feature_history_walk_again">Nochmal laufen</string>
 </resources>

@@ -8,8 +8,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class MissionNavKey(val missionId: Long) : NavKey
 
-fun EntryProviderScope<NavKey>.missionEntry(onBack: () -> Unit) {
+fun EntryProviderScope<NavKey>.missionEntry(
+    onBack: () -> Unit,
+    onShowResult: (missionId: Long) -> Unit,
+) {
     entry<MissionNavKey> { key ->
-        MissionRoute(missionId = key.missionId, onBack = onBack)
+        MissionRoute(
+            missionId = key.missionId,
+            onBack = onBack,
+            onShowResult = { onShowResult(key.missionId) },
+        )
     }
 }

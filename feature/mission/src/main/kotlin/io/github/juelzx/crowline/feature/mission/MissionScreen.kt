@@ -61,6 +61,7 @@ import io.github.juelzx.crowline.core.model.Route
 internal fun MissionRoute(
     missionId: Long,
     onBack: () -> Unit,
+    onShowResult: () -> Unit,
     viewModel: MissionViewModel = hiltViewModel<MissionViewModel, MissionViewModel.Factory>(
         creationCallback = { factory -> factory.create(missionId) },
     ),
@@ -93,6 +94,7 @@ internal fun MissionRoute(
         onPause = { viewModel.onAction(MissionAction.Pause) },
         onAbort = { viewModel.onAction(MissionAction.Abort) },
         onBack = onBack,
+        onShowResult = onShowResult,
         onSimulate = {
             // A simulated walk is only useful while tracking, so start that as well.
             if (uiState.canStart) startTracking()
@@ -115,6 +117,7 @@ internal fun MissionScreen(
     onSimulate: () -> Unit = {},
     onStopSimulation: () -> Unit = {},
     magneticHeading: () -> Double? = { null },
+    onShowResult: () -> Unit = {},
 ) {
     val mission = uiState.mission
     val route = uiState.route
@@ -136,6 +139,7 @@ internal fun MissionScreen(
             onSimulate = onSimulate,
             onStopSimulation = onStopSimulation,
             magneticHeading = magneticHeading,
+            onShowResult = onShowResult,
             modifier = modifier,
         )
     }
@@ -153,6 +157,7 @@ private fun MissionContent(
     onSimulate: () -> Unit,
     onStopSimulation: () -> Unit,
     magneticHeading: () -> Double?,
+    onShowResult: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -223,7 +228,7 @@ private fun MissionContent(
             onStart = onStart,
             onPause = onPause,
             onAbort = { confirmAbort = true },
-            onDone = onBack,
+            onDone = onShowResult,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .onSizeChanged { size -> panelHeight = with(density) { size.height.toDp() } },

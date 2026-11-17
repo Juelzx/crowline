@@ -79,5 +79,7 @@ class ObserveMissionProgressUseCaseTest {
         assertEquals(200.0, progress.score.walkedMeters, 1.0)
         assertEquals(1.0, progress.score.shareWithin(DeviationBand.entries.first()), 1e-9)
         assertEquals(10.0, progress.score.maxDeviationMeters, 0.1)
+        // Segment 0 on course from t=3 to t=4, segment 1 from t=5 to t=6; the pause in between is excluded.
+        assertEquals(2L, progress.movingMillis)
     }
 }

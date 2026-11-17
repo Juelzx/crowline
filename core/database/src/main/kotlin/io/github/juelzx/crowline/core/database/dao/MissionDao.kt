@@ -3,7 +3,9 @@ package io.github.juelzx.crowline.core.database.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Upsert
 import io.github.juelzx.crowline.core.database.model.MissionEntity
+import io.github.juelzx.crowline.core.database.model.MissionResultEntity
 import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlinx.coroutines.flow.Flow
 
@@ -24,4 +26,10 @@ interface MissionDao {
     /** Only the first arrival at the start point counts. */
     @Query("UPDATE missions SET started_at = :startedAtMillis WHERE id = :id AND started_at IS NULL")
     suspend fun markStarted(id: Long, startedAtMillis: Long)
+
+    @Upsert
+    suspend fun upsertResult(result: MissionResultEntity)
+
+    @Query("SELECT * FROM mission_results")
+    fun observeResults(): Flow<List<MissionResultEntity>>
 }

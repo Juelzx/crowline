@@ -2,6 +2,7 @@ package io.github.juelzx.crowline.core.testing
 
 import io.github.juelzx.crowline.core.domain.repository.MissionRepository
 import io.github.juelzx.crowline.core.model.Mission
+import io.github.juelzx.crowline.core.model.MissionResult
 import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,4 +36,12 @@ class FakeMissionRepository : MissionRepository {
     override suspend fun markStarted(id: Long, atMillis: Long) {
         if (get(id).startedAtMillis == null) put(get(id).copy(startedAtMillis = atMillis))
     }
+
+    private val results = MutableStateFlow<Map<Long, MissionResult>>(emptyMap())
+
+    override suspend fun saveResult(id: Long, result: MissionResult) {
+        results.value += id to result
+    }
+
+    override fun observeResults(): Flow<Map<Long, MissionResult>> = results
 }

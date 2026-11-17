@@ -8,6 +8,7 @@ import io.github.juelzx.crowline.core.database.dao.MissionDao
 import io.github.juelzx.crowline.core.database.dao.RouteDao
 import io.github.juelzx.crowline.core.database.dao.TrackPointDao
 import io.github.juelzx.crowline.core.database.model.MissionEntity
+import io.github.juelzx.crowline.core.database.model.MissionResultEntity
 import io.github.juelzx.crowline.core.database.model.RouteEntity
 import io.github.juelzx.crowline.core.database.model.TrackPointEntity
 
@@ -16,14 +17,16 @@ import io.github.juelzx.crowline.core.database.model.TrackPointEntity
  * - 1: routes, missions
  * - 2: track_points, missions.started_at
  * - 3: routes.place_label
+ * - 4: mission_results
  */
 @Database(
-    entities = [RouteEntity::class, MissionEntity::class, TrackPointEntity::class],
-    version = 3,
+    entities = [RouteEntity::class, MissionEntity::class, TrackPointEntity::class, MissionResultEntity::class],
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @TypeConverters(Converters::class)

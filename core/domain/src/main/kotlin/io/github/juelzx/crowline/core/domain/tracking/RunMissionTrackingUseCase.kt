@@ -5,6 +5,7 @@ import io.github.juelzx.crowline.core.domain.location.LocationTracker
 import io.github.juelzx.crowline.core.domain.repository.MissionRepository
 import io.github.juelzx.crowline.core.domain.repository.RouteRepository
 import io.github.juelzx.crowline.core.domain.repository.TrackRepository
+import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
 import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -26,6 +27,7 @@ class RunMissionTrackingUseCase @Inject constructor(
     private val missionRepository: MissionRepository,
     private val routeRepository: RouteRepository,
     private val trackRepository: TrackRepository,
+    private val observeMissionProgress: ObserveMissionProgressUseCase,
 ) {
 
     operator fun invoke(missionId: Long, config: TrackingConfig = TrackingConfig()): Flow<LiveTracking> = flow {
@@ -55,7 +57,12 @@ class RunMissionTrackingUseCase @Inject constructor(
             if (step.record) trackRepository.appendSample(missionId, segment, sample)
             when (step.event) {
                 TrackingEvent.START_REACHED -> missionRepository.markStarted(missionId, sample.timestampMillis)
-                TrackingEvent.FINISH_REACHED -> missionRepository.updateStatus(missionId, MissionStatus.FINISHED)
+                TrackingEvent.FINISH_REACHED -> {
+                    missionRepository.updateStatus(missionId, MissionStatus.FINISHED)
+                    // Store the final score once, so mission lists don't re-score whole tracks.
+                    observeMissionProgress(missionId).first()
+                        ?.let { missionRepository.saveResult(missionId, it.result) }
+                }
                 null -> Unit
             }
             step.fix?.let { emit(LiveTracking(missionId, state.phase, it)) }

@@ -2,9 +2,11 @@ package io.github.juelzx.crowline.core.data.repository
 
 import io.github.juelzx.crowline.core.database.dao.MissionDao
 import io.github.juelzx.crowline.core.database.model.MissionEntity
+import io.github.juelzx.crowline.core.database.model.asEntity
 import io.github.juelzx.crowline.core.database.model.asExternalModel
 import io.github.juelzx.crowline.core.domain.repository.MissionRepository
 import io.github.juelzx.crowline.core.model.Mission
+import io.github.juelzx.crowline.core.model.MissionResult
 import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -36,4 +38,11 @@ internal class OfflineMissionRepository @Inject constructor(
     }
 
     override suspend fun markStarted(id: Long, atMillis: Long) = missionDao.markStarted(id, atMillis)
+
+    override suspend fun saveResult(id: Long, result: MissionResult) = missionDao.upsertResult(result.asEntity(id))
+
+    override fun observeResults(): Flow<Map<Long, MissionResult>> =
+        missionDao.observeResults().map { entities ->
+            entities.associate { it.missionId to it.asExternalModel() }
+        }
 }

@@ -6,12 +6,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.juelzx.crowline.feature.history.navigation.HistoryNavKey
+import io.github.juelzx.crowline.feature.history.navigation.MissionResultNavKey
 import io.github.juelzx.crowline.feature.history.navigation.historyEntry
+import io.github.juelzx.crowline.feature.history.navigation.missionResultEntry
 import io.github.juelzx.crowline.feature.mission.navigation.MissionNavKey
 import io.github.juelzx.crowline.feature.mission.navigation.missionEntry
 import io.github.juelzx.crowline.feature.planner.navigation.PlannerNavKey
@@ -39,10 +43,44 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
                     onOpenSettings = { backStack.add(SettingsNavKey) },
                     onMissionCreated = { missionId -> backStack.add(MissionNavKey(missionId)) },
                 )
-                missionEntry(onBack = { backStack.removeLastOrNull() })
-                historyEntry()
+                missionEntry(
+                    onBack = { backStack.removeLastOrNull() },
+                    // The finished mission screen has nothing left to do: the result takes its place.
+                    onShowResult = { missionId -> backStack.replaceTop(MissionResultNavKey(missionId)) },
+                )
+                historyEntry(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenMission = { missionId -> backStack.add(MissionNavKey(missionId)) },
+                    onOpenResult = { missionId -> backStack.add(MissionResultNavKey(missionId)) },
+                    onNewLine = { backStack.popToRoot() },
+                )
+                missionResultEntry(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenHistory = { backStack.popToOrAdd(HistoryNavKey) },
+                    onNewLine = { backStack.popToRoot() },
+                    onWalkAgain = { missionId -> backStack.replaceTop(MissionNavKey(missionId)) },
+                )
                 settingsEntry(onBack = { backStack.removeLastOrNull() })
             },
         )
+    }
+}
+
+private fun NavBackStack<NavKey>.replaceTop(key: NavKey) {
+    removeLastOrNull()
+    add(key)
+}
+
+/** Back to the planner, which is always the first entry. */
+private fun NavBackStack<NavKey>.popToRoot() {
+    while (size > 1) removeLastOrNull()
+}
+
+/** Returns to [key] if it is already on the stack, otherwise opens it. */
+private fun NavBackStack<NavKey>.popToOrAdd(key: NavKey) {
+    if (key in this) {
+        while (lastOrNull() != key) removeLastOrNull()
+    } else {
+        add(key)
     }
 }

@@ -46,7 +46,7 @@
     <string name="feature_mission_resume">Resume</string>
     <string name="feature_mission_pause">Pause</string>
     <string name="feature_mission_abort">Abort</string>
-    <string name="feature_mission_done">Back to map</string>
+    <string name="feature_mission_done">View results</string>
     <string name="feature_mission_abort_title">Abort mission?</string>
     <string name="feature_mission_abort_text">This attempt ends and cannot be resumed. The track walked so far stays saved.</string>
     <string name="feature_mission_abort_confirm">Abort</string>

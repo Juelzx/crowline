@@ -1,6 +1,8 @@
 package io.github.juelzx.crowline.core.domain.tracking
 
 import io.github.juelzx.crowline.core.domain.geo.GeoMath
+import io.github.juelzx.crowline.core.domain.scoring.CalculateMissionScoreUseCase
+import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
 import io.github.juelzx.crowline.core.model.Mission
@@ -10,6 +12,7 @@ import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import io.github.juelzx.crowline.core.testing.FakeTrackRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,6 +42,12 @@ class RunMissionTrackingUseCaseTest {
         missionRepository = missions,
         routeRepository = routes,
         trackRepository = tracks,
+        observeMissionProgress = ObserveMissionProgressUseCase(
+            missions,
+            routes,
+            tracks,
+            CalculateMissionScoreUseCase(),
+        ),
     )
 
     @Test
@@ -63,6 +72,11 @@ class RunMissionTrackingUseCaseTest {
         )
         assertEquals(listOf(1L, 2L, 3L, 4L), tracks.samples(7).map { it.second.timestampMillis })
         assertEquals(setOf(0), tracks.samples(7).map { it.first }.toSet())
+
+        // The final score is stored: on course from t=2 (A) to t=4 (B), 1110 m straight on the line.
+        val result = missions.observeResults().first().getValue(7)
+        assertEquals(1_110.0, result.score.walkedMeters, 1.0)
+        assertEquals(2L, result.movingMillis)
     }
 
     @Test

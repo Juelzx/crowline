@@ -35,6 +35,7 @@ class CalculateMissionScoreUseCase @Inject constructor() {
                 pieces.filter { it.deviationMeters <= band.maxMeters }.sumOf(Piece::meters) / walkedMeters
             },
             maxDeviationMeters = maxDeviation,
+            averageDeviationMeters = pieces.sumOf { it.meters * it.meanDeviationMeters } / walkedMeters,
         )
     }
 
@@ -43,9 +44,10 @@ class CalculateMissionScoreUseCase @Inject constructor() {
             Piece(
                 meters = GeoMath.haversineMeters(segment[i - 1], segment[i]),
                 deviationMeters = max(deviations[i - 1], deviations[i]),
+                meanDeviationMeters = (deviations[i - 1] + deviations[i]) / 2,
             )
         }
 
-    /** Track piece between two consecutive fixes. */
-    private data class Piece(val meters: Double, val deviationMeters: Double)
+    /** Track piece between two consecutive fixes; bands use the worse end, the average the mean. */
+    private data class Piece(val meters: Double, val deviationMeters: Double, val meanDeviationMeters: Double)
 }

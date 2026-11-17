@@ -49,6 +49,19 @@ class CalculateMissionScoreUseCaseTest {
     }
 
     @Test
+    fun `average deviation is weighted by distance`() {
+        val parallel = listOf(pointAt(0.0, 20.0), pointAt(0.006, 20.0))
+        val further = listOf(pointAt(0.006, 40.0), pointAt(0.008, 40.0))
+
+        val result = score(line, listOf(parallel, further))
+
+        val longMeters = GeoMath.haversineMeters(parallel[0], parallel[1])
+        val shortMeters = GeoMath.haversineMeters(further[0], further[1])
+        val expected = (20 * longMeters + 40 * shortMeters) / (longMeters + shortMeters)
+        assertEquals(expected, result.averageDeviationMeters, 0.05)
+    }
+
+    @Test
     fun `gap between paused segments is not counted as walked`() {
         val morning = listOf(pointAt(0.0), pointAt(0.002))
         val afternoon = listOf(pointAt(0.008), pointAt(0.01))

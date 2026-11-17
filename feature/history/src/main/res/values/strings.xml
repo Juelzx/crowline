@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_history_empty">No missions yet</string>
+    <string name="feature_history_title">Missions</string>
+    <string name="feature_history_back">Back</string>
+    <string name="feature_history_empty">No missions here yet. Draw your first line!</string>
+    <string name="feature_history_new_line">New line</string>
+    <string name="feature_history_untitled">Straight line</string>
+    <string name="feature_history_filter_all">All</string>
+    <string name="feature_history_filter_open">Open</string>
+    <string name="feature_history_filter_done">Done</string>
+    <string name="feature_history_status_planned">Planned</string>
+    <string name="feature_history_status_active">Running</string>
+    <string name="feature_history_status_paused">Paused</string>
+    <string name="feature_history_status_finished">Finished</string>
+    <string name="feature_history_status_aborted">Aborted</string>
+    <string name="feature_history_meta">%1$s · %2$s</string>
+    <string name="feature_history_percent">%1$d %%</string>
+    <string name="feature_history_within_25">within 25 m</string>
+    <string name="feature_history_continue">Continue walking →</string>
+
+    <string name="feature_history_not_found">Mission not found</string>
+    <string name="feature_history_all_missions">All missions</string>
+    <string name="feature_history_result_meta">%1$s · %2$s · %3$d stages</string>
+    <string name="feature_history_hero_hint">of the distance within 25 m of the line</string>
+    <string name="feature_history_hero_empty">Not scored: point A was never reached.</string>
+    <string name="feature_history_no_value" translatable="false">–</string>
+    <string name="feature_history_bands">Deviation bands</string>
+    <string name="feature_history_band_label">≤ %1$d m</string>
+    <string name="feature_history_stat_max">Max.</string>
+    <string name="feature_history_stat_average">Average</string>
+    <string name="feature_history_stat_duration">Walking time</string>
+    <string name="feature_history_meters">%1$d m</string>
+    <string name="feature_history_walk_again">Walk again</string>
 </resources>

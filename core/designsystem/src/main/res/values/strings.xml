@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crowline_distance_meters">%1$d m</string>
+    <string name="crowline_distance_kilometers">%1$.2f km</string>
+    <string name="crowline_duration_minutes" translatable="false">%1$d:%2$02d</string>
+    <string name="crowline_duration_hours" translatable="false">%1$d:%2$02d:%3$02d</string>
+</resources>

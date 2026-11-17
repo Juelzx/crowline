@@ -44,6 +44,7 @@ import org.maplibre.android.maps.Style
  * @param track walked track, one list per tracking segment.
  * @param cameraFocus animates the camera whenever a new value arrives.
  * @param contentPadding space covered by overlays; keeps the OSM attribution visible.
+ * @param interactive `false` turns off all gestures, for static map previews.
  * @param onMapClick called with the tapped coordinate; `null` disables tap handling.
  */
 @Composable
@@ -55,6 +56,7 @@ fun CrowlineMap(
     track: List<List<GeoPoint>> = emptyList(),
     cameraFocus: CameraFocus? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    interactive: Boolean = true,
     onMapClick: ((GeoPoint) -> Unit)? = null,
 ) {
     if (LocalInspectionMode.current) {
@@ -81,6 +83,8 @@ fun CrowlineMap(
                 isTiltGesturesEnabled = false
                 isCompassEnabled = false
                 isLogoEnabled = false
+                // Static previews (e.g. inside a scrolling result screen) must not steal gestures.
+                if (!interactive) setAllGesturesEnabled(false)
             }
             loadedMap.addOnMapClickListener { latLng ->
                 val onClick = currentOnMapClick ?: return@addOnMapClickListener false
