@@ -16,3 +16,9 @@ local.properties
 
 # Kotlin
 .kotlin
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
+/.idea/misc.xml
+/.idea/gradle.xml
+/.idea/AndroidProjectSystem.xml
+/.idea/runConfigurations.xml
