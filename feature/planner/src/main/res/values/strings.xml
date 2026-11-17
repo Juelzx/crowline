@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_planner_title">Plan a straight line</string>
+    <string name="feature_planner_open_history">Show history</string>
+    <plurals name="feature_planner_saved_routes">
+        <item quantity="one">%d saved route</item>
+        <item quantity="other">%d saved routes</item>
+    </plurals>
+</resources>

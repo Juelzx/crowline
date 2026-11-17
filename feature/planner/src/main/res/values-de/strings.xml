@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_planner_title">Gerade Linie planen</string>
+    <string name="feature_planner_open_history">Verlauf anzeigen</string>
+    <plurals name="feature_planner_saved_routes">
+        <item quantity="one">%d gespeicherte Strecke</item>
+        <item quantity="other">%d gespeicherte Strecken</item>
+    </plurals>
+</resources>

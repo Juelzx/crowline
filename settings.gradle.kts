@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -23,5 +24,17 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Crowline"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(":app")
- 
+
+include(":core:model")
+include(":core:domain")
+include(":core:data")
+include(":core:database")
+include(":core:location")
+include(":core:designsystem")
+
+include(":feature:planner")
+include(":feature:mission")
+include(":feature:history")
