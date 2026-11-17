@@ -26,8 +26,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.juelzx.crowline.core.model.GeoPoint
 import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -38,6 +41,7 @@ import org.maplibre.android.maps.Style
  * MapLibre draws line segments straight in Web Mercator, so the rendered line is exactly the
  * rhumb line the app scores against.
  *
+ * @param track walked track, one list per tracking segment.
  * @param cameraFocus animates the camera whenever a new value arrives.
  * @param contentPadding space covered by overlays; keeps the OSM attribution visible.
  * @param onMapClick called with the tapped coordinate; `null` disables tap handling.
@@ -48,6 +52,7 @@ fun CrowlineMap(
     end: GeoPoint?,
     modifier: Modifier = Modifier,
     userLocation: GeoPoint? = null,
+    track: List<List<GeoPoint>> = emptyList(),
     cameraFocus: CameraFocus? = null,
     contentPadding: PaddingValues = PaddingValues(),
     onMapClick: ((GeoPoint) -> Unit)? = null,
@@ -95,15 +100,26 @@ fun CrowlineMap(
         style?.updateCrowlineLayers(start, end, userLocation)
     }
 
-    LaunchedEffect(map, cameraFocus) {
-        val focus = cameraFocus ?: return@LaunchedEffect
-        map?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(LatLng(focus.target.latitude, focus.target.longitude), focus.zoom),
-        )
+    LaunchedEffect(style, track) {
+        style?.updateTrack(track)
     }
 
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
+    val currentPadding by rememberUpdatedState(contentPadding)
+    LaunchedEffect(map, cameraFocus) {
+        val focus = cameraFocus ?: return@LaunchedEffect
+        val insets = with(density) {
+            Insets(
+                left = currentPadding.calculateStartPadding(layoutDirection).roundToPx(),
+                top = currentPadding.calculateTopPadding().roundToPx(),
+                right = currentPadding.calculateEndPadding(layoutDirection).roundToPx(),
+                bottom = currentPadding.calculateBottomPadding().roundToPx(),
+            )
+        }
+        map?.animateCamera(focus.toCameraUpdate(insets, with(density) { BoundsPadding.roundToPx() }))
+    }
+
     LaunchedEffect(map, contentPadding, density, layoutDirection) {
         with(density) {
             map?.uiSettings?.setAttributionMargins(
@@ -119,7 +135,36 @@ fun CrowlineMap(
 }
 
 private val AttributionInset = 8.dp
+private val BoundsPadding = 56.dp
 private val PreviewBackground = Color(0xFFE8EBE3)
+
+/** Screen area covered by overlays, in pixels. */
+private data class Insets(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+/** Centers or fits within the part of the map that is not covered by [insets]. */
+private fun CameraFocus.toCameraUpdate(insets: Insets, boundsMarginPx: Int): CameraUpdate = when (this) {
+    is CameraFocus.Point -> CameraUpdateFactory.newCameraPosition(
+        CameraPosition.Builder()
+            .target(target.toLatLng())
+            .zoom(zoom)
+            .padding(
+                insets.left.toDouble(),
+                insets.top.toDouble(),
+                insets.right.toDouble(),
+                insets.bottom.toDouble(),
+            )
+            .build(),
+    )
+    is CameraFocus.Bounds -> CameraUpdateFactory.newLatLngBounds(
+        LatLngBounds.fromLatLngs(points.map { it.toLatLng() }),
+        insets.left + boundsMarginPx,
+        insets.top + boundsMarginPx,
+        insets.right + boundsMarginPx,
+        insets.bottom + boundsMarginPx,
+    )
+}
+
+private fun GeoPoint.toLatLng() = LatLng(latitude, longitude)
 
 /** Forwards the host lifecycle to the MapView, which needs explicit start/stop/destroy calls. */
 @Composable

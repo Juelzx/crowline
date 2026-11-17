@@ -1,21 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_mission_not_found">Mission nicht gefunden</string>
-    <string name="feature_mission_status_planned">Bereit zum Start</string>
+    <string name="feature_mission_untitled">Gerade Linie</string>
+    <string name="feature_mission_back">Zurück</string>
+    <string name="feature_mission_center_on_me">Auf meine Position zentrieren</string>
+
+    <string name="feature_mission_status_planned">Bereit</string>
     <string name="feature_mission_status_active">Läuft</string>
     <string name="feature_mission_status_paused">Pausiert</string>
-    <string name="feature_mission_status_finished">Abgeschlossen</string>
+    <string name="feature_mission_status_finished">Ziel erreicht</string>
     <string name="feature_mission_status_aborted">Abgebrochen</string>
+
+    <string name="feature_mission_pill_band">Im %1$d-m-Korridor</string>
+    <string name="feature_mission_pill_outside">Außerhalb %1$d m</string>
+    <string name="feature_mission_pill_approaching">Auf dem Weg zu A</string>
+    <string name="feature_mission_pill_searching_gps">GPS wird gesucht</string>
+    <string name="feature_mission_gps_accuracy">GPS ±%1$d m</string>
+
     <string name="feature_mission_waiting_for_gps">Warte auf GPS…</string>
-    <string name="feature_mission_to_start">Noch %d m bis zum Startpunkt</string>
-    <string name="feature_mission_offset_meters">%d m</string>
+    <string name="feature_mission_to_start_label">bis Start A</string>
+    <string name="feature_mission_on_line">auf der Linie</string>
     <string name="feature_mission_side_left">links der Linie</string>
     <string name="feature_mission_side_right">rechts der Linie</string>
-    <string name="feature_mission_progress">%d %% der Linie geschafft</string>
+    <string name="feature_mission_hold_course">Perfekt, Kurs halten</string>
+    <string name="feature_mission_correct_left">← nach links korrigieren</string>
+    <string name="feature_mission_correct_right">nach rechts korrigieren →</string>
+    <string name="feature_mission_unit_meters">m</string>
     <string name="feature_mission_finished">Ziel erreicht!</string>
+    <string name="feature_mission_finished_hint">%1$s gelaufen · max. %2$d m neben der Linie</string>
+    <string name="feature_mission_planned_title">Geh zu Punkt A</string>
+    <string name="feature_mission_planned_hint">Drück auf Start, die Wertung beginnt automatisch, sobald du %1$d m an A heran bist.</string>
+    <string name="feature_mission_paused_hint">Setze fort, sobald du wieder an der Linie bist.</string>
+    <string name="feature_mission_aborted_hint">Dieser Versuch wurde abgebrochen.</string>
+
+    <string name="feature_mission_progress_walked">%1$s von %2$s</string>
+    <string name="feature_mission_progress_remaining">noch %1$s bis B</string>
+    <string name="feature_mission_live_score">Live-Wertung</string>
+    <string name="feature_mission_band_label">≤ %1$d m</string>
+    <string name="feature_mission_percent">%1$d %%</string>
+    <string name="feature_mission_meters">%1$d m</string>
+    <string name="feature_mission_kilometers">%1$.2f km</string>
+
     <string name="feature_mission_start">Mission starten</string>
     <string name="feature_mission_resume">Fortsetzen</string>
-    <string name="feature_mission_pause">Pausieren</string>
-    <string name="feature_mission_abort">Mission abbrechen</string>
+    <string name="feature_mission_pause">Pause</string>
+    <string name="feature_mission_abort">Abbrechen</string>
+    <string name="feature_mission_done">Zur Karte</string>
+    <string name="feature_mission_abort_title">Mission abbrechen?</string>
+    <string name="feature_mission_abort_text">Der Versuch endet und kann nicht fortgesetzt werden. Der bisher gelaufene Track bleibt gespeichert.</string>
+    <string name="feature_mission_abort_confirm">Abbrechen</string>
+    <string name="feature_mission_abort_dismiss">Weiterlaufen</string>
     <string name="feature_mission_permission_needed">Für das Tracking wird der genaue Standort benötigt.</string>
 </resources>

@@ -79,7 +79,7 @@ class PlannerViewModel @Inject constructor(
     private var placeJob: Job? = null
 
     private val _uiState = MutableStateFlow(
-        PlannerUiState(cameraFocus = CameraFocus(OverviewCenter, OverviewZoom, cameraRequests)),
+        PlannerUiState(cameraFocus = CameraFocus.Point(OverviewCenter, OverviewZoom, cameraRequests)),
     )
     val uiState: StateFlow<PlannerUiState> = _uiState.asStateFlow()
 
@@ -154,7 +154,7 @@ class PlannerViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     userLocation = location,
-                    cameraFocus = CameraFocus(location, LocatedZoom, cameraRequests),
+                    cameraFocus = CameraFocus.Point(location, LocatedZoom, cameraRequests),
                 )
             }
         }

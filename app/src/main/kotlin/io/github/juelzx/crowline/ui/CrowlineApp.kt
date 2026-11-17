@@ -36,7 +36,7 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
                     onOpenHistory = { backStack.add(HistoryNavKey) },
                     onMissionCreated = { missionId -> backStack.add(MissionNavKey(missionId)) },
                 )
-                missionEntry()
+                missionEntry(onBack = { backStack.removeLastOrNull() })
                 historyEntry()
             },
         )

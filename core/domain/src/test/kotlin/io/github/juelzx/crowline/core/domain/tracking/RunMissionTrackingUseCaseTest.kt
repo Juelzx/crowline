@@ -1,7 +1,6 @@
 package io.github.juelzx.crowline.core.domain.tracking
 
 import io.github.juelzx.crowline.core.domain.geo.GeoMath
-import io.github.juelzx.crowline.core.domain.repository.TrackRepository
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
 import io.github.juelzx.crowline.core.model.Mission
@@ -10,7 +9,7 @@ import io.github.juelzx.crowline.core.model.Route
 import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
-import kotlinx.coroutines.flow.Flow
+import io.github.juelzx.crowline.core.testing.FakeTrackRepository
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -62,8 +61,8 @@ class RunMissionTrackingUseCaseTest {
                 TrackingPhase.ON_COURSE, TrackingPhase.FINISHED),
             emitted.map(LiveTracking::phase),
         )
-        assertEquals(listOf(1L, 2L, 3L, 4L), tracks.samples.map { it.second.timestampMillis })
-        assertEquals(setOf(0), tracks.samples.map { it.first }.toSet())
+        assertEquals(listOf(1L, 2L, 3L, 4L), tracks.samples(7).map { it.second.timestampMillis })
+        assertEquals(setOf(0), tracks.samples(7).map { it.first }.toSet())
     }
 
     @Test
@@ -71,13 +70,13 @@ class RunMissionTrackingUseCaseTest {
         missions.put(
             Mission(id = 7, routeId = 1, status = MissionStatus.PAUSED, createdAtMillis = 0, startedAtMillis = 2),
         )
-        tracks.samples += 0 to sample(100.0, time = 1)
+        tracks.add(missionId = 7, segment = 0, sample = sample(100.0, time = 1))
 
         val emitted = useCase(sample(300.0, time = 10))(missionId = 7).toList()
 
         assertEquals(TrackingPhase.ON_COURSE, emitted.first().phase)
         assertEquals(MissionStatus.ACTIVE, missions.get(7).status)
-        assertEquals(1, tracks.samples.last().first)
+        assertEquals(1, tracks.samples(7).last().first)
     }
 
     @Test(expected = IllegalStateException::class)
@@ -85,15 +84,5 @@ class RunMissionTrackingUseCaseTest {
         missions.put(Mission(id = 7, routeId = 1, status = MissionStatus.FINISHED, createdAtMillis = 0))
 
         useCase(sample(0.0, time = 1))(missionId = 7).toList()
-    }
-}
-
-private class FakeTrackRepository : TrackRepository {
-    val samples = mutableListOf<Pair<Int, LocationSample>>()
-
-    override fun observeTrack(missionId: Long): Flow<List<List<LocationSample>>> = error("not needed")
-    override suspend fun nextSegmentIndex(missionId: Long): Int = (samples.maxOfOrNull { it.first } ?: -1) + 1
-    override suspend fun appendSample(missionId: Long, segment: Int, sample: LocationSample) {
-        samples += segment to sample
     }
 }

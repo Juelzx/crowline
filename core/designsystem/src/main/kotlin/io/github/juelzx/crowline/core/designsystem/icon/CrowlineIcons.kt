@@ -1,0 +1,22 @@
+package io.github.juelzx.crowline.core.designsystem.icon
+
+import androidx.annotation.DrawableRes
+import io.github.juelzx.crowline.core.designsystem.R
+
+/** App icons as vector drawables, shared by all features. Stroke icons are tinted by `Icon`. */
+object CrowlineIcons {
+    /** Full-color brand mark; draw with `Image`, not `Icon`. */
+    @DrawableRes val BrandMark: Int = R.drawable.crowline_ic_brand_mark
+
+    @DrawableRes val Back: Int = R.drawable.crowline_ic_back
+
+    @DrawableRes val History: Int = R.drawable.crowline_ic_history
+
+    @DrawableRes val MyLocation: Int = R.drawable.crowline_ic_my_location
+
+    @DrawableRes val Pause: Int = R.drawable.crowline_ic_pause
+
+    @DrawableRes val Place: Int = R.drawable.crowline_ic_place
+
+    @DrawableRes val Play: Int = R.drawable.crowline_ic_play
+}

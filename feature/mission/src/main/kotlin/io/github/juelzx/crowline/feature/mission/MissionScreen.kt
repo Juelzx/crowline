@@ -7,40 +7,59 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
-import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
-import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
+import io.github.juelzx.crowline.core.domain.geo.StraightLine
+import io.github.juelzx.crowline.core.map.CameraFocus
+import io.github.juelzx.crowline.core.map.CrowlineMap
+import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.Mission
 import io.github.juelzx.crowline.core.model.MissionStatus
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import io.github.juelzx.crowline.core.model.Route
 
 @Composable
 internal fun MissionRoute(
     missionId: Long,
+    onBack: () -> Unit,
     viewModel: MissionViewModel = hiltViewModel<MissionViewModel, MissionViewModel.Factory>(
         creationCallback = { factory -> factory.create(missionId) },
     ),
@@ -68,6 +87,7 @@ internal fun MissionRoute(
         },
         onPause = { viewModel.onAction(MissionAction.Pause) },
         onAbort = { viewModel.onAction(MissionAction.Abort) },
+        onBack = onBack,
     )
 }
 
@@ -78,105 +98,154 @@ internal fun MissionScreen(
     onStart: () -> Unit,
     onPause: () -> Unit,
     onAbort: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val mission = uiState.mission
+    val route = uiState.route
+    when {
+        uiState.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        mission == null || route == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.feature_mission_not_found))
+        }
+        else -> MissionContent(uiState, route, permissionDenied, onStart, onPause, onAbort, onBack, modifier)
+    }
+}
+
+@Composable
+private fun MissionContent(
+    uiState: MissionUiState,
+    route: Route,
+    permissionDenied: Boolean,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onAbort: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val density = LocalDensity.current
+    val line = remember(route) { StraightLine(route.start, route.end) }
+    var panelHeight by remember { mutableStateOf(0.dp) }
+    var cameraRequests by remember { mutableLongStateOf(0L) }
+    var cameraFocus by remember(route.id) {
+        mutableStateOf<CameraFocus>(CameraFocus.Bounds(listOf(route.start, route.end), requestId = 0))
+    }
+    var confirmAbort by rememberSaveable { mutableStateOf(false) }
+    val position = uiState.live?.fix?.sample?.point
+
+    Box(modifier = modifier.fillMaxSize()) {
+        CrowlineMap(
+            start = route.start,
+            end = route.end,
+            userLocation = position,
+            track = uiState.track,
+            cameraFocus = cameraFocus,
+            contentPadding = PaddingValues(top = TopBarHeight, bottom = panelHeight),
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        MissionTopBar(route = route, onBack = onBack, modifier = Modifier.padding(16.dp))
+
+        if (position != null) {
+            SmallFloatingActionButton(
+                onClick = {
+                    cameraRequests++
+                    cameraFocus = CameraFocus.Point(position, FollowZoom, cameraRequests)
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = panelHeight + 16.dp),
+            ) {
+                Icon(
+                    painter = painterResource(CrowlineIcons.MyLocation),
+                    contentDescription = stringResource(R.string.feature_mission_center_on_me),
+                )
+            }
+        }
+
+        MissionPanel(
+            uiState = uiState,
+            line = line,
+            permissionDenied = permissionDenied,
+            onStart = onStart,
+            onPause = onPause,
+            onAbort = { confirmAbort = true },
+            onDone = onBack,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { size -> panelHeight = with(density) { size.height.toDp() } },
+        )
+    }
+
+    if (confirmAbort) {
+        AbortDialog(
+            onConfirm = {
+                confirmAbort = false
+                onAbort()
+            },
+            onDismiss = { confirmAbort = false },
+        )
+    }
+}
+
+@Composable
+private fun MissionTopBar(route: Route, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val title = route.name.ifBlank { route.placeLabel ?: stringResource(R.string.feature_mission_untitled) }
+    val subtitle = route.placeLabel?.takeIf { route.name.isNotBlank() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxWidth(),
     ) {
-        val mission = uiState.mission
-        when {
-            uiState.isLoading -> CircularProgressIndicator()
-            mission == null -> Text(stringResource(R.string.feature_mission_not_found))
-            else -> {
-                Text(text = stringResource(mission.status.label()), style = MaterialTheme.typography.titleMedium)
-                uiState.live?.let { LiveTrackingInfo(it) }
-                if (permissionDenied) {
+        Surface(shape = CircleShape, shadowElevation = 4.dp) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    painter = painterResource(CrowlineIcons.Back),
+                    contentDescription = stringResource(R.string.feature_mission_back),
+                )
+            }
+        }
+        Surface(shape = RoundedCornerShape(14.dp), shadowElevation = 4.dp, modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                subtitle?.let {
                     Text(
-                        text = stringResource(R.string.feature_mission_permission_needed),
-                        color = MaterialTheme.colorScheme.error,
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                MissionControls(uiState, mission, onStart, onPause, onAbort)
             }
         }
     }
 }
 
 @Composable
-private fun LiveTrackingInfo(live: LiveTracking) {
-    val fix = live.fix
-    if (fix == null) {
-        Text(stringResource(R.string.feature_mission_waiting_for_gps))
-        return
-    }
-    when (live.phase) {
-        TrackingPhase.APPROACHING_START -> Text(
-            text = stringResource(R.string.feature_mission_to_start, fix.distanceToStartMeters.roundToInt()),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        TrackingPhase.ON_COURSE -> {
-            val offset = fix.position.offsetMeters
-            Text(
-                text = stringResource(R.string.feature_mission_offset_meters, abs(offset).roundToInt()),
-                style = MaterialTheme.typography.displayLarge,
-            )
-            Text(
-                stringResource(
-                    if (offset >= 0) R.string.feature_mission_side_right else R.string.feature_mission_side_left,
-                ),
-            )
-            Text(
-                stringResource(
-                    R.string.feature_mission_progress,
-                    (fix.position.alongTrackFraction.coerceIn(0.0, 1.0) * PERCENT).roundToInt(),
-                ),
-            )
-        }
-        TrackingPhase.FINISHED -> Text(
-            text = stringResource(R.string.feature_mission_finished),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-    }
-}
-
-@Composable
-private fun MissionControls(
-    uiState: MissionUiState,
-    mission: Mission,
-    onStart: () -> Unit,
-    onPause: () -> Unit,
-    onAbort: () -> Unit,
-) {
-    if (uiState.canStart) {
-        val label = if (mission.status == MissionStatus.PLANNED) {
-            R.string.feature_mission_start
-        } else {
-            R.string.feature_mission_resume
-        }
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
-    }
-    if (uiState.canPause) {
-        Button(onClick = onPause, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.feature_mission_pause))
-        }
-    }
-    if (uiState.canAbort) {
-        OutlinedButton(onClick = onAbort, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.feature_mission_abort))
-        }
-    }
-}
-
-private fun MissionStatus.label(): Int = when (this) {
-    MissionStatus.PLANNED -> R.string.feature_mission_status_planned
-    MissionStatus.ACTIVE -> R.string.feature_mission_status_active
-    MissionStatus.PAUSED -> R.string.feature_mission_status_paused
-    MissionStatus.FINISHED -> R.string.feature_mission_status_finished
-    MissionStatus.ABORTED -> R.string.feature_mission_status_aborted
+private fun AbortDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.feature_mission_abort_title)) },
+        text = { Text(stringResource(R.string.feature_mission_abort_text)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.feature_mission_abort_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.feature_mission_abort_dismiss)) }
+        },
+    )
 }
 
 private fun Context.hasFineLocation(): Boolean =
@@ -190,9 +259,11 @@ private fun trackingPermissions(): Array<String> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
 }.toTypedArray()
 
-private const val PERCENT = 100
+/** Space the top bar covers on the map, so the line is never fitted underneath it. */
+private val TopBarHeight = 76.dp
+private const val FollowZoom = 17.0
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun MissionScreenPreview() {
     CrowlineTheme {
@@ -200,11 +271,21 @@ private fun MissionScreenPreview() {
             uiState = MissionUiState(
                 isLoading = false,
                 mission = Mission(id = 1, routeId = 1, status = MissionStatus.PLANNED, createdAtMillis = 0),
+                route = Route(
+                    id = 1,
+                    name = "Sonntagslinie",
+                    start = GeoPoint(51.16, 10.45),
+                    end = GeoPoint(51.17, 10.47),
+                    createdAtMillis = 0,
+                    placeLabel = "Stadtpark → Alte Brücke",
+                ),
             ),
             permissionDenied = false,
             onStart = {},
             onPause = {},
             onAbort = {},
+            onBack = {},
         )
     }
 }
+

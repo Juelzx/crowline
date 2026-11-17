@@ -3,6 +3,7 @@ package io.github.juelzx.crowline.feature.planner
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
+import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
 import io.github.juelzx.crowline.core.testing.FakeLocationTracker
@@ -146,7 +147,7 @@ class PlannerViewModelTest {
         viewModel.onAction(PlannerAction.LocateMe)
 
         assertEquals(c, state.userLocation)
-        assertEquals(c, state.cameraFocus!!.target)
+        assertEquals(c, (state.cameraFocus as CameraFocus.Point).target)
         assertNotEquals(initialFocus.requestId, state.cameraFocus!!.requestId)
     }
 

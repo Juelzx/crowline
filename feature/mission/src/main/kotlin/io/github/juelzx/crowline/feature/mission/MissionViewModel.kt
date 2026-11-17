@@ -6,12 +6,15 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.juelzx.crowline.core.domain.repository.MissionRepository
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
+import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
+import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.Mission
+import io.github.juelzx.crowline.core.model.MissionScore
 import io.github.juelzx.crowline.core.model.MissionStatus
+import io.github.juelzx.crowline.core.model.Route
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -20,6 +23,11 @@ import kotlinx.coroutines.flow.stateIn
 data class MissionUiState(
     val isLoading: Boolean = true,
     val mission: Mission? = null,
+    val route: Route? = null,
+    /** Walked track, one list per tracking session. */
+    val track: List<List<GeoPoint>> = emptyList(),
+    /** Score of the part walked since reaching A. */
+    val score: MissionScore = MissionScore.EMPTY,
     /** Live data while this mission is being tracked, otherwise `null`. */
     val live: LiveTracking? = null,
 ) {
@@ -46,16 +54,23 @@ sealed interface MissionAction {
 @HiltViewModel(assistedFactory = MissionViewModel.Factory::class)
 class MissionViewModel @AssistedInject constructor(
     @Assisted private val missionId: Long,
-    missionRepository: MissionRepository,
+    observeMissionProgress: ObserveMissionProgressUseCase,
     private val trackingController: TrackingController,
 ) : ViewModel() {
 
     val uiState: StateFlow<MissionUiState> = combine(
-        missionRepository.observeMission(missionId),
+        observeMissionProgress(missionId),
         trackingController.status,
-    ) { mission, status ->
+    ) { progress, status ->
         val live = (status as? TrackingStatus.Running)?.live?.takeIf { it.missionId == missionId }
-        MissionUiState(isLoading = false, mission = mission, live = live)
+        MissionUiState(
+            isLoading = false,
+            mission = progress?.mission,
+            route = progress?.route,
+            track = progress?.track.orEmpty(),
+            score = progress?.score ?: MissionScore.EMPTY,
+            live = live,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

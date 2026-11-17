@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.core.map.CrowlineMap
 import io.github.juelzx.crowline.core.model.GeoPoint
@@ -143,7 +144,7 @@ internal fun PlannerScreen(
                 .padding(end = 16.dp, bottom = bottomInset + 16.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.feature_planner_ic_my_location),
+                painter = painterResource(CrowlineIcons.MyLocation),
                 contentDescription = stringResource(R.string.feature_planner_locate_me),
             )
         }
@@ -173,7 +174,7 @@ private fun PlannerTopBar(onOpenHistory: () -> Unit, modifier: Modifier = Modifi
             modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         ) {
             Image(
-                painter = painterResource(R.drawable.feature_planner_ic_brand_mark),
+                painter = painterResource(CrowlineIcons.BrandMark),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
             )
@@ -185,7 +186,7 @@ private fun PlannerTopBar(onOpenHistory: () -> Unit, modifier: Modifier = Modifi
             )
             IconButton(onClick = onOpenHistory) {
                 Icon(
-                    painter = painterResource(R.drawable.feature_planner_ic_history),
+                    painter = painterResource(CrowlineIcons.History),
                     contentDescription = stringResource(R.string.feature_planner_open_history),
                 )
             }

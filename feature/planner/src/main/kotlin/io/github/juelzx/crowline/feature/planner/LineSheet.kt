@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.domain.tracking.TrackingConfig
 import io.github.juelzx.crowline.core.model.GeoPoint
 import kotlin.math.roundToInt
@@ -76,7 +77,7 @@ private fun PlaceRow(place: PlaceLabelState?, start: GeoPoint, modifier: Modifie
         modifier = modifier,
     ) {
         Icon(
-            painter = painterResource(R.drawable.feature_planner_ic_place),
+            painter = painterResource(CrowlineIcons.Place),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp),
@@ -159,7 +160,7 @@ private fun SheetButtons(isCreatingMission: Boolean, onAction: (PlannerAction) -
                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
             } else {
                 Icon(
-                    painter = painterResource(R.drawable.feature_planner_ic_play),
+                    painter = painterResource(CrowlineIcons.Play),
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )

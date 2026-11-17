@@ -1,21 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_mission_not_found">Mission not found</string>
-    <string name="feature_mission_status_planned">Ready to start</string>
+    <string name="feature_mission_untitled">Straight line</string>
+    <string name="feature_mission_back">Back</string>
+    <string name="feature_mission_center_on_me">Center on my position</string>
+
+    <string name="feature_mission_status_planned">Ready</string>
     <string name="feature_mission_status_active">Running</string>
     <string name="feature_mission_status_paused">Paused</string>
-    <string name="feature_mission_status_finished">Finished</string>
+    <string name="feature_mission_status_finished">Finish reached</string>
     <string name="feature_mission_status_aborted">Aborted</string>
+
+    <string name="feature_mission_pill_band">Within %1$d m</string>
+    <string name="feature_mission_pill_outside">Beyond %1$d m</string>
+    <string name="feature_mission_pill_approaching">On the way to A</string>
+    <string name="feature_mission_pill_searching_gps">Searching GPS</string>
+    <string name="feature_mission_gps_accuracy">GPS ±%1$d m</string>
+
     <string name="feature_mission_waiting_for_gps">Waiting for GPS…</string>
-    <string name="feature_mission_to_start">%d m to the start point</string>
-    <string name="feature_mission_offset_meters">%d m</string>
+    <string name="feature_mission_to_start_label">to start A</string>
+    <string name="feature_mission_on_line">on the line</string>
     <string name="feature_mission_side_left">left of the line</string>
     <string name="feature_mission_side_right">right of the line</string>
-    <string name="feature_mission_progress">%d %% of the line done</string>
+    <string name="feature_mission_hold_course">Perfect, hold your course</string>
+    <string name="feature_mission_correct_left">← correct to the left</string>
+    <string name="feature_mission_correct_right">correct to the right →</string>
+    <string name="feature_mission_unit_meters">m</string>
     <string name="feature_mission_finished">Finish reached!</string>
+    <string name="feature_mission_finished_hint">%1$s walked · max. %2$d m off the line</string>
+    <string name="feature_mission_planned_title">Walk to point A</string>
+    <string name="feature_mission_planned_hint">Press start; scoring begins automatically within %1$d m of A.</string>
+    <string name="feature_mission_paused_hint">Resume when you are back at the line.</string>
+    <string name="feature_mission_aborted_hint">This attempt was aborted.</string>
+
+    <string name="feature_mission_progress_walked">%1$s of %2$s</string>
+    <string name="feature_mission_progress_remaining">%1$s to B</string>
+    <string name="feature_mission_live_score">Live score</string>
+    <string name="feature_mission_band_label">≤ %1$d m</string>
+    <string name="feature_mission_percent">%1$d %%</string>
+    <string name="feature_mission_no_value" translatable="false">–</string>
+    <string name="feature_mission_meters">%1$d m</string>
+    <string name="feature_mission_kilometers">%1$.2f km</string>
+
     <string name="feature_mission_start">Start mission</string>
     <string name="feature_mission_resume">Resume</string>
     <string name="feature_mission_pause">Pause</string>
-    <string name="feature_mission_abort">Abort mission</string>
+    <string name="feature_mission_abort">Abort</string>
+    <string name="feature_mission_done">Back to map</string>
+    <string name="feature_mission_abort_title">Abort mission?</string>
+    <string name="feature_mission_abort_text">This attempt ends and cannot be resumed. The track walked so far stays saved.</string>
+    <string name="feature_mission_abort_confirm">Abort</string>
+    <string name="feature_mission_abort_dismiss">Keep going</string>
     <string name="feature_mission_permission_needed">Precise location is required to track the mission.</string>
 </resources>
