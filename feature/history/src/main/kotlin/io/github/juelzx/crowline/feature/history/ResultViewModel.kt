@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.juelzx.crowline.core.domain.usecase.DeleteMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.MissionProgress
 import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
 import io.github.juelzx.crowline.core.domain.usecase.StartNewAttemptUseCase
@@ -23,22 +24,31 @@ data class ResultUiState(
     val isCreatingAttempt: Boolean = false,
     /** Set once "walk again" created a mission; the UI navigates and reports back. */
     val newMissionId: Long? = null,
+    /** Deleted on request; the UI leaves the screen. */
+    val isDeleted: Boolean = false,
 )
 
 sealed interface ResultAction {
     data object WalkAgain : ResultAction
 
     data object NewMissionOpened : ResultAction
+
+    data object Delete : ResultAction
 }
 
 @HiltViewModel(assistedFactory = ResultViewModel.Factory::class)
 class ResultViewModel @AssistedInject constructor(
-    @Assisted missionId: Long,
+    @Assisted private val missionId: Long,
     observeMissionProgress: ObserveMissionProgressUseCase,
     private val startNewAttempt: StartNewAttemptUseCase,
+    private val deleteMission: DeleteMissionUseCase,
 ) : ViewModel() {
 
-    private data class Transient(val isCreatingAttempt: Boolean = false, val newMissionId: Long? = null)
+    private data class Transient(
+        val isCreatingAttempt: Boolean = false,
+        val newMissionId: Long? = null,
+        val isDeleted: Boolean = false,
+    )
 
     private val transient = MutableStateFlow(Transient())
 
@@ -48,6 +58,7 @@ class ResultViewModel @AssistedInject constructor(
             progress = progress,
             isCreatingAttempt = t.isCreatingAttempt,
             newMissionId = t.newMissionId,
+            isDeleted = t.isDeleted,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ResultUiState())
 
@@ -55,6 +66,9 @@ class ResultViewModel @AssistedInject constructor(
         when (action) {
             ResultAction.WalkAgain -> walkAgain()
             ResultAction.NewMissionOpened -> transient.update { it.copy(newMissionId = null) }
+            ResultAction.Delete -> viewModelScope.launch {
+                if (deleteMission(missionId)) transient.update { it.copy(isDeleted = true) }
+            }
         }
     }
 

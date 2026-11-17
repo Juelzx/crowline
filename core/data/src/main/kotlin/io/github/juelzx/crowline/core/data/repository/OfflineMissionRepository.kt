@@ -39,6 +39,8 @@ internal class OfflineMissionRepository @Inject constructor(
 
     override suspend fun markStarted(id: Long, atMillis: Long) = missionDao.markStarted(id, atMillis)
 
+    override suspend fun deleteMission(id: Long) = missionDao.deleteById(id)
+
     override suspend fun saveResult(id: Long, result: MissionResult) = missionDao.upsertResult(result.asEntity(id))
 
     override fun observeResults(): Flow<Map<Long, MissionResult>> =

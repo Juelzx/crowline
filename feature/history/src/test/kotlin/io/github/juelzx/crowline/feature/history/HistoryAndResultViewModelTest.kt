@@ -1,6 +1,7 @@
 package io.github.juelzx.crowline.feature.history
 
 import io.github.juelzx.crowline.core.domain.scoring.CalculateMissionScoreUseCase
+import io.github.juelzx.crowline.core.domain.usecase.DeleteMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionListUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
 import io.github.juelzx.crowline.core.domain.usecase.StartNewAttemptUseCase
@@ -11,7 +12,9 @@ import io.github.juelzx.crowline.core.model.Route
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import io.github.juelzx.crowline.core.testing.FakeTrackRepository
+import io.github.juelzx.crowline.core.testing.FakeTrackingController
 import io.github.juelzx.crowline.core.testing.MainDispatcherRule
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -39,7 +42,12 @@ class HistoryAndResultViewModelTest {
     }
 
     // Lazy: ViewModel scopes must be created after the rule has replaced Dispatchers.Main.
-    private val history by lazy { HistoryViewModel(ObserveMissionListUseCase(missions, routes)) }
+    private val history by lazy {
+        HistoryViewModel(
+            ObserveMissionListUseCase(missions, routes),
+            DeleteMissionUseCase(missions, FakeTrackingController()),
+        )
+    }
     private val result by lazy {
         ResultViewModel(
             missionId = 1,
@@ -50,6 +58,7 @@ class HistoryAndResultViewModelTest {
                 CalculateMissionScoreUseCase(),
             ),
             startNewAttempt = StartNewAttemptUseCase(missions),
+            deleteMission = DeleteMissionUseCase(missions, FakeTrackingController()),
         )
     }
 
@@ -80,5 +89,17 @@ class HistoryAndResultViewModelTest {
         result.onAction(ResultAction.NewMissionOpened)
         testScheduler.advanceUntilIdle()
         assertNull(result.uiState.value.newMissionId)
+    }
+
+    @Test
+    fun `deleting from the result removes the mission`() = runTest(mainDispatcherRule.dispatcher) {
+        backgroundScope.launch { result.uiState.collect {} }
+        testScheduler.advanceUntilIdle()
+
+        result.onAction(ResultAction.Delete)
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(true, result.uiState.value.isDeleted)
+        assertEquals(listOf(2L, 3L), missions.observeMissions().first().map { it.id }.sorted())
     }
 }

@@ -33,4 +33,10 @@
     <string name="feature_history_stat_average">Ø Abweichung</string>
     <string name="feature_history_stat_duration">Laufzeit</string>
     <string name="feature_history_walk_again">Nochmal laufen</string>
+    <string name="feature_history_delete">Mission löschen</string>
+    <string name="feature_history_delete_title">Mission löschen?</string>
+    <string name="feature_history_delete_text">Track und Wertung dieses Versuchs werden endgültig entfernt. Die Linie bleibt erhalten und kann erneut gelaufen werden.</string>
+    <string name="feature_history_delete_confirm">Löschen</string>
+    <string name="feature_history_delete_dismiss">Abbrechen</string>
+    <string name="feature_history_delete_hint">Lange drücken, um eine Mission zu löschen.</string>
 </resources>

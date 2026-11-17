@@ -19,6 +19,9 @@ interface MissionRepository {
     /** Records the first arrival at the start point; later calls are ignored. */
     suspend fun markStarted(id: Long, atMillis: Long)
 
+    /** Deletes the mission with its track and result; the route stays for further attempts. */
+    suspend fun deleteMission(id: Long)
+
     /** Stores (or replaces) the outcome of a mission. */
     suspend fun saveResult(id: Long, result: MissionResult)
 

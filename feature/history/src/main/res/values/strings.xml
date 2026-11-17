@@ -34,4 +34,10 @@
     <string name="feature_history_stat_average">Average</string>
     <string name="feature_history_stat_duration">Walking time</string>
     <string name="feature_history_walk_again">Walk again</string>
+    <string name="feature_history_delete">Delete mission</string>
+    <string name="feature_history_delete_title">Delete mission?</string>
+    <string name="feature_history_delete_text">The track and the score of this attempt are removed for good. The line stays and can be walked again.</string>
+    <string name="feature_history_delete_confirm">Delete</string>
+    <string name="feature_history_delete_dismiss">Cancel</string>
+    <string name="feature_history_delete_hint">Long-press a mission to delete it.</string>
 </resources>

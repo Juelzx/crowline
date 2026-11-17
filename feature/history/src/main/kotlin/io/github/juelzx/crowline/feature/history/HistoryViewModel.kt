@@ -3,6 +3,7 @@ package io.github.juelzx.crowline.feature.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.juelzx.crowline.core.domain.usecase.DeleteMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.MissionListItem
 import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionListUseCase
 import io.github.juelzx.crowline.core.model.MissionStatus
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class HistoryFilter {
@@ -44,6 +46,7 @@ internal val MissionStatus.isOpen: Boolean
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     observeMissionList: ObserveMissionListUseCase,
+    private val deleteMission: DeleteMissionUseCase,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow(HistoryFilter.ALL)
@@ -51,6 +54,11 @@ class HistoryViewModel @Inject constructor(
     val uiState: StateFlow<HistoryUiState> = combine(observeMissionList(), filter) { items, filter ->
         HistoryUiState(isLoading = false, filter = filter, items = items)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), HistoryUiState())
+
+    /** Deletes a mission unless it is being tracked; the list updates by itself. */
+    fun delete(missionId: Long) {
+        viewModelScope.launch { deleteMission(missionId) }
+    }
 
     fun setFilter(filter: HistoryFilter) {
         this.filter.value = filter

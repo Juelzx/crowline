@@ -22,6 +22,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -56,6 +59,9 @@ internal fun ResultRoute(
             viewModel.onAction(ResultAction.NewMissionOpened)
         }
     }
+    LaunchedEffect(uiState.isDeleted) {
+        if (uiState.isDeleted) onBack()
+    }
 
     ResultScreen(
         uiState = uiState,
@@ -63,6 +69,7 @@ internal fun ResultRoute(
         onOpenHistory = onOpenHistory,
         onNewLine = onNewLine,
         onWalkAgain = { viewModel.onAction(ResultAction.WalkAgain) },
+        onDelete = { viewModel.onAction(ResultAction.Delete) },
     )
 }
 
@@ -74,10 +81,22 @@ internal fun ResultScreen(
     onNewLine: () -> Unit,
     onWalkAgain: () -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: () -> Unit = {},
 ) {
     val progress = uiState.progress
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete) {
+        DeleteMissionDialog(
+            onConfirm = {
+                confirmDelete = false
+                onDelete()
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
     when {
-        uiState.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // While leaving after a delete the mission is already gone: no "not found" flash.
+        uiState.isLoading || uiState.isDeleted -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         progress == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -100,6 +119,12 @@ internal fun ResultScreen(
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = onOpenHistory) {
                     Text(stringResource(R.string.feature_history_all_missions), fontWeight = FontWeight.SemiBold)
+                }
+                IconButton(onClick = { confirmDelete = true }) {
+                    Icon(
+                        painter = painterResource(CrowlineIcons.Delete),
+                        contentDescription = stringResource(R.string.feature_history_delete),
+                    )
                 }
             }
             ResultHeader(progress)

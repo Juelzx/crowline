@@ -39,6 +39,11 @@ class FakeMissionRepository : MissionRepository {
 
     private val results = MutableStateFlow<Map<Long, MissionResult>>(emptyMap())
 
+    override suspend fun deleteMission(id: Long) {
+        missions.value -= id
+        results.value -= id
+    }
+
     override suspend fun saveResult(id: Long, result: MissionResult) {
         results.value += id to result
     }

@@ -27,6 +27,10 @@ interface MissionDao {
     @Query("UPDATE missions SET started_at = :startedAtMillis WHERE id = :id AND started_at IS NULL")
     suspend fun markStarted(id: Long, startedAtMillis: Long)
 
+    /** Track points and the result go with it (foreign keys cascade). */
+    @Query("DELETE FROM missions WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
     @Upsert
     suspend fun upsertResult(result: MissionResultEntity)
 

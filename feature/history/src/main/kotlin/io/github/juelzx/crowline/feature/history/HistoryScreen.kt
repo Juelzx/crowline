@@ -1,6 +1,7 @@
 package io.github.juelzx.crowline.feature.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +25,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -66,6 +71,7 @@ internal fun HistoryRoute(
         },
         onBack = onBack,
         onNewLine = onNewLine,
+        onDelete = viewModel::delete,
     )
 }
 
@@ -76,8 +82,20 @@ internal fun HistoryScreen(
     onOpen: (MissionListItem) -> Unit,
     onBack: () -> Unit,
     onNewLine: () -> Unit,
+    onDelete: (missionId: Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
+    pendingDelete?.let { missionId ->
+        DeleteMissionDialog(
+            onConfirm = {
+                pendingDelete = null
+                onDelete(missionId)
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
             IconButton(onClick = onBack) {
@@ -117,7 +135,20 @@ internal fun HistoryScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(uiState.visibleItems, key = { it.mission.id }) { item ->
-                        MissionCard(item = item, onClick = { onOpen(item) })
+                        MissionCard(
+                            item = item,
+                            onClick = { onOpen(item) },
+                            onLongClick = { pendingDelete = item.mission.id },
+                        )
+                    }
+                    item {
+                        Text(
+                            text = stringResource(R.string.feature_history_delete_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
             }
@@ -135,9 +166,25 @@ internal fun HistoryScreen(
 }
 
 @Composable
-private fun MissionCard(item: MissionListItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun MissionCard(
+    item: MissionListItem,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val route = item.route
-    Surface(onClick = onClick, shape = RoundedCornerShape(20.dp), modifier = modifier.fillMaxWidth()) {
+    val shape = RoundedCornerShape(20.dp)
+    Surface(
+        shape = shape,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onLongClickLabel = stringResource(R.string.feature_history_delete),
+            ),
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
