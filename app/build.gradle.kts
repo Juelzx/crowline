@@ -26,6 +26,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.data)
     implementation(projects.core.location)
+    implementation(projects.core.tracking)
 
     implementation(projects.feature.planner)
     implementation(projects.feature.mission)

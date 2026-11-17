@@ -20,4 +20,8 @@ interface MissionDao {
 
     @Query("UPDATE missions SET status = :status, finished_at = :finishedAtMillis WHERE id = :id")
     suspend fun updateStatus(id: Long, status: MissionStatus, finishedAtMillis: Long?)
+
+    /** Only the first arrival at the start point counts. */
+    @Query("UPDATE missions SET started_at = :startedAtMillis WHERE id = :id AND started_at IS NULL")
+    suspend fun markStarted(id: Long, startedAtMillis: Long)
 }

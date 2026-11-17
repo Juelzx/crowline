@@ -10,6 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import io.github.juelzx.crowline.core.database.CrowlineDatabase
 import io.github.juelzx.crowline.core.database.dao.MissionDao
 import io.github.juelzx.crowline.core.database.dao.RouteDao
+import io.github.juelzx.crowline.core.database.dao.TrackPointDao
 import javax.inject.Singleton
 
 @Module
@@ -26,4 +27,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideMissionDao(database: CrowlineDatabase): MissionDao = database.missionDao()
+
+    @Provides
+    fun provideTrackPointDao(database: CrowlineDatabase): TrackPointDao = database.trackPointDao()
 }

@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_mission_placeholder">Mission Nr. %d</string>
+    <string name="feature_mission_not_found">Mission nicht gefunden</string>
+    <string name="feature_mission_status_planned">Bereit zum Start</string>
+    <string name="feature_mission_status_active">Läuft</string>
+    <string name="feature_mission_status_paused">Pausiert</string>
+    <string name="feature_mission_status_finished">Abgeschlossen</string>
+    <string name="feature_mission_status_aborted">Abgebrochen</string>
+    <string name="feature_mission_waiting_for_gps">Warte auf GPS…</string>
+    <string name="feature_mission_to_start">Noch %d m bis zum Startpunkt</string>
+    <string name="feature_mission_offset_meters">%d m</string>
+    <string name="feature_mission_side_left">links der Linie</string>
+    <string name="feature_mission_side_right">rechts der Linie</string>
+    <string name="feature_mission_progress">%d %% der Linie geschafft</string>
+    <string name="feature_mission_finished">Ziel erreicht!</string>
+    <string name="feature_mission_start">Mission starten</string>
+    <string name="feature_mission_resume">Fortsetzen</string>
+    <string name="feature_mission_pause">Pausieren</string>
+    <string name="feature_mission_abort">Mission abbrechen</string>
+    <string name="feature_mission_permission_needed">Für das Tracking wird der genaue Standort benötigt.</string>
 </resources>

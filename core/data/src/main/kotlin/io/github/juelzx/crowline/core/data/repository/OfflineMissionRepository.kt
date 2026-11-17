@@ -34,4 +34,6 @@ internal class OfflineMissionRepository @Inject constructor(
         val isTerminal = status == MissionStatus.FINISHED || status == MissionStatus.ABORTED
         missionDao.updateStatus(id, status, finishedAtMillis = if (isTerminal) clock.nowMillis() else null)
     }
+
+    override suspend fun markStarted(id: Long, atMillis: Long) = missionDao.markStarted(id, atMillis)
 }

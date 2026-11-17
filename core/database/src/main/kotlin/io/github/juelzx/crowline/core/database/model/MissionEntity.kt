@@ -25,6 +25,7 @@ data class MissionEntity(
     @ColumnInfo(name = "route_id") val routeId: Long,
     val status: MissionStatus,
     @ColumnInfo(name = "created_at") val createdAtMillis: Long,
+    @ColumnInfo(name = "started_at") val startedAtMillis: Long? = null,
     @ColumnInfo(name = "finished_at") val finishedAtMillis: Long?,
 )
 
@@ -33,5 +34,6 @@ fun MissionEntity.asExternalModel() = Mission(
     routeId = routeId,
     status = status,
     createdAtMillis = createdAtMillis,
+    startedAtMillis = startedAtMillis,
     finishedAtMillis = finishedAtMillis,
 )

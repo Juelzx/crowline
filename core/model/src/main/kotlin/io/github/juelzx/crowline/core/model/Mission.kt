@@ -1,11 +1,17 @@
 package io.github.juelzx.crowline.core.model
 
-/** One attempt at walking a [Route]. Can span several days via pause/resume. */
+/**
+ * One attempt at walking a [Route]. Can span several days via pause/resume.
+ *
+ * @property startedAtMillis time the walker first reached the start point; scoring counts from here.
+ *   `null` while still approaching the start.
+ */
 data class Mission(
     val id: Long = 0,
     val routeId: Long,
     val status: MissionStatus,
     val createdAtMillis: Long,
+    val startedAtMillis: Long? = null,
     val finishedAtMillis: Long? = null,
 )
 

@@ -1,21 +1,32 @@
 package io.github.juelzx.crowline.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import io.github.juelzx.crowline.core.database.dao.MissionDao
 import io.github.juelzx.crowline.core.database.dao.RouteDao
+import io.github.juelzx.crowline.core.database.dao.TrackPointDao
 import io.github.juelzx.crowline.core.database.model.MissionEntity
 import io.github.juelzx.crowline.core.database.model.RouteEntity
+import io.github.juelzx.crowline.core.database.model.TrackPointEntity
 
+/**
+ * Schema history:
+ * - 1: routes, missions
+ * - 2: track_points, missions.started_at
+ */
 @Database(
-    entities = [RouteEntity::class, MissionEntity::class],
-    version = 1,
+    entities = [RouteEntity::class, MissionEntity::class, TrackPointEntity::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class CrowlineDatabase : RoomDatabase() {
     abstract fun routeDao(): RouteDao
 
     abstract fun missionDao(): MissionDao
+
+    abstract fun trackPointDao(): TrackPointDao
 }

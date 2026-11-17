@@ -13,4 +13,7 @@ interface MissionRepository {
     suspend fun createMission(routeId: Long): Long
 
     suspend fun updateStatus(id: Long, status: MissionStatus)
+
+    /** Records the first arrival at the start point; later calls are ignored. */
+    suspend fun markStarted(id: Long, atMillis: Long)
 }

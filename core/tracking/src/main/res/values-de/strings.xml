@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="core_tracking_channel_name">Missions-Tracking</string>
+    <string name="core_tracking_notification_title">Mission läuft</string>
+    <string name="core_tracking_waiting_for_gps">Warte auf GPS…</string>
+    <string name="core_tracking_to_start">Noch %d m bis zum Startpunkt</string>
+    <string name="core_tracking_offset_left">%d m links der Linie</string>
+    <string name="core_tracking_offset_right">%d m rechts der Linie</string>
+    <string name="core_tracking_finished">Ziel erreicht!</string>
+    <string name="core_tracking_action_pause">Pausieren</string>
+</resources>

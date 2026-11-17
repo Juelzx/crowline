@@ -33,6 +33,7 @@ include(":core:domain")
 include(":core:data")
 include(":core:database")
 include(":core:location")
+include(":core:tracking")
 include(":core:designsystem")
 
 include(":feature:planner")
