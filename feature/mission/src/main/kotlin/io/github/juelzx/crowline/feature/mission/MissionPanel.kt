@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,7 +29,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
@@ -38,7 +38,10 @@ import io.github.juelzx.crowline.core.model.DeviationBand
 import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlin.math.roundToInt
 
-/** Bottom panel of the mission screen: status, big live readout, progress, live score and controls. */
+/**
+ * Bottom panel of the mission screen, kept compact so the map stays visible: live readout with
+ * status, a one-line progress bar, the collapsible live score and the controls.
+ */
 @Composable
 internal fun MissionPanel(
     uiState: MissionUiState,
@@ -51,17 +54,16 @@ internal fun MissionPanel(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         shadowElevation = 12.dp,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
         ) {
-            StatusRow(uiState)
-            Readout(uiState)
-            ProgressSection(uiState, line)
+            Readout(uiState) { StatusLine(uiState) }
+            ProgressLine(uiState, line)
             LiveScoreSection(uiState)
             if (permissionDenied) {
                 Text(
@@ -75,8 +77,9 @@ internal fun MissionPanel(
     }
 }
 
+/** Status pill (band, phase or mission status) with the GPS accuracy next to it. */
 @Composable
-private fun StatusRow(uiState: MissionUiState) {
+private fun StatusLine(uiState: MissionUiState) {
     val live = uiState.live
     val fix = live?.fix
     val neutral = MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
@@ -103,52 +106,46 @@ private fun StatusRow(uiState: MissionUiState) {
             text to (band.container to band.content)
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = colors.second,
+            maxLines = 1,
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
                 .background(colors.first)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 4.dp),
         )
-        Spacer(Modifier.weight(1f))
         fix?.let {
             Text(
                 text = stringResource(R.string.feature_mission_gps_accuracy, it.sample.accuracyMeters.roundToInt()),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
             )
         }
     }
 }
 
+/** Thin progress bar with "walked / total" next to it; the distance left is on the compass. */
 @Composable
-private fun ProgressSection(uiState: MissionUiState, line: StraightLine) {
+private fun ProgressLine(uiState: MissionUiState, line: StraightLine) {
     val fraction = uiState.progressFraction(line)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Meter(fraction = fraction.toFloat(), color = MaterialTheme.colorScheme.primary, height = 8)
-        Row {
-            Text(
-                text = stringResource(
-                    R.string.feature_mission_progress_walked,
-                    formatDistance(line.lengthMeters * fraction),
-                    formatDistance(line.lengthMeters),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = stringResource(
-                    R.string.feature_mission_progress_remaining,
-                    formatDistance(line.lengthMeters * (1 - fraction)),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(modifier = Modifier.weight(1f)) {
+            Meter(fraction = fraction.toFloat(), color = MaterialTheme.colorScheme.primary, height = 6)
         }
+        Text(
+            text = stringResource(
+                R.string.feature_mission_progress_compact,
+                formatDistance(line.lengthMeters * fraction),
+                formatDistance(line.lengthMeters),
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -179,7 +176,9 @@ private fun MissionControls(
     onAbort: () -> Unit,
     onDone: () -> Unit,
 ) {
-    val buttonModifier = Modifier.height(56.dp)
+    // The main action takes the free width; "abort" keeps its natural width so it never wraps.
+    val mainModifier = Modifier
+        .height(ButtonHeight)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
             uiState.canPause -> Button(
@@ -188,11 +187,11 @@ private fun MissionControls(
                     containerColor = MaterialTheme.colorScheme.inverseSurface,
                     contentColor = MaterialTheme.colorScheme.inverseOnSurface,
                 ),
-                modifier = buttonModifier.weight(2f),
+                modifier = mainModifier.weight(1f),
             ) {
                 ButtonContent(CrowlineIcons.Pause, stringResource(R.string.feature_mission_pause))
             }
-            uiState.canStart -> Button(onClick = onStart, modifier = buttonModifier.weight(2f)) {
+            uiState.canStart -> Button(onClick = onStart, modifier = mainModifier.weight(1f)) {
                 val label = if (uiState.mission?.status == MissionStatus.PLANNED) {
                     R.string.feature_mission_start
                 } else {
@@ -200,13 +199,17 @@ private fun MissionControls(
                 }
                 ButtonContent(CrowlineIcons.Play, stringResource(label))
             }
-            else -> Button(onClick = onDone, modifier = buttonModifier.weight(1f)) {
-                Text(stringResource(R.string.feature_mission_done), fontWeight = FontWeight.Bold)
+            else -> Button(onClick = onDone, modifier = mainModifier.weight(1f)) {
+                Text(stringResource(R.string.feature_mission_done), fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
         if (uiState.canAbort) {
-            OutlinedButton(onClick = onAbort, modifier = buttonModifier.weight(1f)) {
-                Text(stringResource(R.string.feature_mission_abort), textAlign = TextAlign.Center)
+            OutlinedButton(
+                onClick = onAbort,
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                modifier = Modifier.height(ButtonHeight),
+            ) {
+                Text(stringResource(R.string.feature_mission_abort), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -216,6 +219,7 @@ private fun MissionControls(
 private fun ButtonContent(icon: Int, label: String) {
     Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp))
     Spacer(Modifier.width(8.dp))
-    Text(label, fontWeight = FontWeight.Bold)
+    Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
 }
 
+private val ButtonHeight = 48.dp

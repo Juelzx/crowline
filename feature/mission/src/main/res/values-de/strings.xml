@@ -33,8 +33,6 @@
     <string name="feature_mission_paused_hint">Setze fort, sobald du wieder an der Linie bist.</string>
     <string name="feature_mission_aborted_hint">Dieser Versuch wurde abgebrochen.</string>
 
-    <string name="feature_mission_progress_walked">%1$s von %2$s</string>
-    <string name="feature_mission_progress_remaining">noch %1$s bis B</string>
     <string name="feature_mission_live_score">Live-Wertung</string>
     <string name="feature_mission_live_score_summary">%1$d %% innerhalb 25 m</string>
     <string name="feature_mission_toggle_live_score">Live-Wertung ein- oder ausblenden</string>

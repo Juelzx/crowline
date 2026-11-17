@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.juelzx.crowline.core.domain.tracking.TrackingConfig
@@ -19,23 +20,25 @@ import io.github.juelzx.crowline.core.model.MissionStatus
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** The big live readout: offset from the line, distance to A, or a status message. */
+/**
+ * The big live readout: offset from the line, distance to A, or a status message.
+ * [header] (status pill and GPS) sits next to the number to save a row.
+ */
 @Composable
-internal fun Readout(uiState: MissionUiState) {
+internal fun Readout(uiState: MissionUiState, header: @Composable () -> Unit) {
     val live = uiState.live
     val fix = live?.fix
     when {
-        live == null -> IdleReadout(uiState)
-        fix == null -> MessageReadout(title = stringResource(R.string.feature_mission_waiting_for_gps), hint = null)
+        live == null -> IdleReadout(uiState, header)
+        fix == null -> MessageReadout(stringResource(R.string.feature_mission_waiting_for_gps), null, header)
         live.phase == TrackingPhase.APPROACHING_START -> NumberReadout(
             meters = fix.distanceToStartMeters,
             title = stringResource(R.string.feature_mission_to_start_label),
             hint = null,
+            header = header,
         )
-        live.phase == TrackingPhase.FINISHED -> MessageReadout(
-            title = stringResource(R.string.feature_mission_finished),
-            hint = null,
-        )
+        live.phase == TrackingPhase.FINISHED ->
+            MessageReadout(stringResource(R.string.feature_mission_finished), null, header)
         else -> {
             val offset = fix.position.offsetMeters
             val onLine = abs(offset) < OnLineToleranceMeters
@@ -55,6 +58,7 @@ internal fun Readout(uiState: MissionUiState) {
                         else -> R.string.feature_mission_correct_right
                     },
                 ),
+                header = header,
             )
         }
     }
@@ -62,58 +66,60 @@ internal fun Readout(uiState: MissionUiState) {
 
 /** Readout while no tracking session runs for this mission. */
 @Composable
-private fun IdleReadout(uiState: MissionUiState) {
-    when (uiState.mission?.status) {
-        MissionStatus.FINISHED -> MessageReadout(
-            title = stringResource(R.string.feature_mission_finished),
-            hint = stringResource(
-                R.string.feature_mission_finished_hint,
-                formatDistance(uiState.score.walkedMeters),
-                uiState.score.maxDeviationMeters.roundToInt(),
-            ),
+private fun IdleReadout(uiState: MissionUiState, header: @Composable () -> Unit) {
+    val (title, hint) = when (uiState.mission?.status) {
+        MissionStatus.FINISHED -> stringResource(R.string.feature_mission_finished) to stringResource(
+            R.string.feature_mission_finished_hint,
+            formatDistance(uiState.score.walkedMeters),
+            uiState.score.maxDeviationMeters.roundToInt(),
         )
-        MissionStatus.ABORTED -> MessageReadout(
-            title = stringResource(R.string.feature_mission_status_aborted),
-            hint = stringResource(R.string.feature_mission_aborted_hint),
+        MissionStatus.ABORTED ->
+            stringResource(R.string.feature_mission_status_aborted) to
+                stringResource(R.string.feature_mission_aborted_hint)
+        MissionStatus.PLANNED, null -> stringResource(R.string.feature_mission_planned_title) to stringResource(
+            R.string.feature_mission_planned_hint,
+            TrackingConfig().startRadiusMeters.roundToInt(),
         )
-        MissionStatus.PLANNED, null -> MessageReadout(
-            title = stringResource(R.string.feature_mission_planned_title),
-            hint = stringResource(
-                R.string.feature_mission_planned_hint,
-                TrackingConfig().startRadiusMeters.roundToInt(),
-            ),
-        )
-        MissionStatus.ACTIVE, MissionStatus.PAUSED -> MessageReadout(
-            title = stringResource(R.string.feature_mission_status_paused),
-            hint = stringResource(R.string.feature_mission_paused_hint),
-        )
+        MissionStatus.ACTIVE, MissionStatus.PAUSED ->
+            stringResource(R.string.feature_mission_status_paused) to
+                stringResource(R.string.feature_mission_paused_hint)
     }
+    MessageReadout(title, hint, header)
 }
 
 @Composable
-private fun NumberReadout(meters: Double, title: String, hint: String?) {
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+private fun NumberReadout(meters: Double, title: String, hint: String?, header: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = meters.roundToInt().toString(),
-                fontSize = 80.sp,
-                lineHeight = 80.sp,
+                fontSize = NumberSize,
+                lineHeight = NumberSize,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = stringResource(R.string.feature_mission_unit_meters),
-                fontSize = 28.sp,
+                fontSize = UnitSize,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
             )
         }
-        Column(modifier = Modifier.padding(bottom = 10.dp)) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+            header()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             hint?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -121,16 +127,19 @@ private fun NumberReadout(meters: Double, title: String, hint: String?) {
 }
 
 @Composable
-private fun MessageReadout(title: String, hint: String?) {
+private fun MessageReadout(title: String, hint: String?, header: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        header()
+        Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         hint?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
+private val NumberSize = 64.sp
+private val UnitSize = 24.sp

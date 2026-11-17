@@ -33,8 +33,7 @@
     <string name="feature_mission_paused_hint">Resume when you are back at the line.</string>
     <string name="feature_mission_aborted_hint">This attempt was aborted.</string>
 
-    <string name="feature_mission_progress_walked">%1$s of %2$s</string>
-    <string name="feature_mission_progress_remaining">%1$s to B</string>
+    <string name="feature_mission_progress_compact" translatable="false">%1$s / %2$s</string>
     <string name="feature_mission_live_score">Live score</string>
     <string name="feature_mission_live_score_summary">%1$d %% within 25 m</string>
     <string name="feature_mission_toggle_live_score">Show or hide live score</string>
