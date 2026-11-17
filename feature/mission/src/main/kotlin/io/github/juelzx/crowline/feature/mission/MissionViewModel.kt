@@ -6,6 +6,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.juelzx.crowline.core.domain.location.SimulationState
+import io.github.juelzx.crowline.core.domain.location.WalkSimulator
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
@@ -30,6 +32,9 @@ data class MissionUiState(
     val score: MissionScore = MissionScore.EMPTY,
     /** Live data while this mission is being tracked, otherwise `null`. */
     val live: LiveTracking? = null,
+    /** Debug builds can replay a fake walk along the line. */
+    val canSimulate: Boolean = false,
+    val simulation: SimulationState = SimulationState.Idle,
 ) {
     val isTracking: Boolean get() = live != null
 
@@ -49,6 +54,11 @@ sealed interface MissionAction {
     data object Pause : MissionAction
 
     data object Abort : MissionAction
+
+    /** Debug only: replay a walk from before A to B as the device location. */
+    data object SimulateWalk : MissionAction
+
+    data object StopSimulation : MissionAction
 }
 
 @HiltViewModel(assistedFactory = MissionViewModel.Factory::class)
@@ -56,12 +66,14 @@ class MissionViewModel @AssistedInject constructor(
     @Assisted private val missionId: Long,
     observeMissionProgress: ObserveMissionProgressUseCase,
     private val trackingController: TrackingController,
+    private val walkSimulator: WalkSimulator,
 ) : ViewModel() {
 
     val uiState: StateFlow<MissionUiState> = combine(
         observeMissionProgress(missionId),
         trackingController.status,
-    ) { progress, status ->
+        walkSimulator.state,
+    ) { progress, status, simulation ->
         val live = (status as? TrackingStatus.Running)?.live?.takeIf { it.missionId == missionId }
         MissionUiState(
             isLoading = false,
@@ -70,6 +82,8 @@ class MissionViewModel @AssistedInject constructor(
             track = progress?.track.orEmpty(),
             score = progress?.score ?: MissionScore.EMPTY,
             live = live,
+            canSimulate = walkSimulator.isAvailable,
+            simulation = simulation,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -80,8 +94,16 @@ class MissionViewModel @AssistedInject constructor(
     fun onAction(action: MissionAction) {
         when (action) {
             MissionAction.Start -> trackingController.start(missionId)
-            MissionAction.Pause -> trackingController.pause()
-            MissionAction.Abort -> trackingController.abort()
+            MissionAction.Pause -> {
+                walkSimulator.stop()
+                trackingController.pause()
+            }
+            MissionAction.Abort -> {
+                walkSimulator.stop()
+                trackingController.abort()
+            }
+            MissionAction.SimulateWalk -> uiState.value.route?.let { walkSimulator.start(it.start, it.end) }
+            MissionAction.StopSimulation -> walkSimulator.stop()
         }
     }
 

@@ -75,19 +75,27 @@ internal fun MissionRoute(
         if (!permissionDenied) viewModel.onAction(MissionAction.Start)
     }
 
+    val startTracking = {
+        if (context.hasFineLocation()) {
+            viewModel.onAction(MissionAction.Start)
+        } else {
+            permissionLauncher.launch(trackingPermissions())
+        }
+    }
+
     MissionScreen(
         uiState = uiState,
         permissionDenied = permissionDenied,
-        onStart = {
-            if (context.hasFineLocation()) {
-                viewModel.onAction(MissionAction.Start)
-            } else {
-                permissionLauncher.launch(trackingPermissions())
-            }
-        },
+        onStart = startTracking,
         onPause = { viewModel.onAction(MissionAction.Pause) },
         onAbort = { viewModel.onAction(MissionAction.Abort) },
         onBack = onBack,
+        onSimulate = {
+            // A simulated walk is only useful while tracking, so start that as well.
+            if (uiState.canStart) startTracking()
+            viewModel.onAction(MissionAction.SimulateWalk)
+        },
+        onStopSimulation = { viewModel.onAction(MissionAction.StopSimulation) },
     )
 }
 
@@ -100,6 +108,8 @@ internal fun MissionScreen(
     onAbort: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onSimulate: () -> Unit = {},
+    onStopSimulation: () -> Unit = {},
 ) {
     val mission = uiState.mission
     val route = uiState.route
@@ -110,7 +120,18 @@ internal fun MissionScreen(
         mission == null || route == null -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.feature_mission_not_found))
         }
-        else -> MissionContent(uiState, route, permissionDenied, onStart, onPause, onAbort, onBack, modifier)
+        else -> MissionContent(
+            uiState = uiState,
+            route = route,
+            permissionDenied = permissionDenied,
+            onStart = onStart,
+            onPause = onPause,
+            onAbort = onAbort,
+            onBack = onBack,
+            onSimulate = onSimulate,
+            onStopSimulation = onStopSimulation,
+            modifier = modifier,
+        )
     }
 }
 
@@ -123,6 +144,8 @@ private fun MissionContent(
     onPause: () -> Unit,
     onAbort: () -> Unit,
     onBack: () -> Unit,
+    onSimulate: () -> Unit,
+    onStopSimulation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -146,7 +169,13 @@ private fun MissionContent(
             modifier = Modifier.fillMaxSize(),
         )
 
-        MissionTopBar(route = route, onBack = onBack, modifier = Modifier.padding(16.dp))
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            MissionTopBar(route = route, onBack = onBack)
+            SimulationBar(uiState = uiState, onSimulate = onSimulate, onStop = onStopSimulation)
+        }
 
         if (position != null) {
             SmallFloatingActionButton(

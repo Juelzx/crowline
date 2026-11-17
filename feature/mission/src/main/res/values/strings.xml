@@ -52,4 +52,13 @@
     <string name="feature_mission_abort_confirm">Abort</string>
     <string name="feature_mission_abort_dismiss">Keep going</string>
     <string name="feature_mission_permission_needed">Precise location is required to track the mission.</string>
+
+    <!-- Debug-only walk simulation -->
+    <string name="feature_mission_simulate_hint">Debug: test without walking</string>
+    <string name="feature_mission_simulate">Simulate walk</string>
+    <string name="feature_mission_simulate_running">Simulated walk running…</string>
+    <string name="feature_mission_simulate_stop">Stop</string>
+    <string name="feature_mission_simulate_retry">Try again</string>
+    <string name="feature_mission_simulate_needs_mock">Select Crowline under Developer options → “Select mock location app”.</string>
+    <string name="feature_mission_open_developer_options">Developer options</string>
 </resources>

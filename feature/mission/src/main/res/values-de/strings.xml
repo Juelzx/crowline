@@ -51,4 +51,13 @@
     <string name="feature_mission_abort_confirm">Abbrechen</string>
     <string name="feature_mission_abort_dismiss">Weiterlaufen</string>
     <string name="feature_mission_permission_needed">Für das Tracking wird der genaue Standort benötigt.</string>
+
+    <!-- Lauf-Simulation (nur Debug) -->
+    <string name="feature_mission_simulate_hint">Debug: testen ohne zu laufen</string>
+    <string name="feature_mission_simulate">Lauf simulieren</string>
+    <string name="feature_mission_simulate_running">Simulierter Lauf aktiv…</string>
+    <string name="feature_mission_simulate_stop">Stoppen</string>
+    <string name="feature_mission_simulate_retry">Erneut versuchen</string>
+    <string name="feature_mission_simulate_needs_mock">Wähle Crowline in den Entwickleroptionen unter „App für simulierte Standorte auswählen“.</string>
+    <string name="feature_mission_open_developer_options">Entwickleroptionen</string>
 </resources>
