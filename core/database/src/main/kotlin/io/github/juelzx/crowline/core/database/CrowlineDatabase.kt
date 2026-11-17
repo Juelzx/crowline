@@ -15,12 +15,16 @@ import io.github.juelzx.crowline.core.database.model.TrackPointEntity
  * Schema history:
  * - 1: routes, missions
  * - 2: track_points, missions.started_at
+ * - 3: routes.place_label
  */
 @Database(
     entities = [RouteEntity::class, MissionEntity::class, TrackPointEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class CrowlineDatabase : RoomDatabase() {

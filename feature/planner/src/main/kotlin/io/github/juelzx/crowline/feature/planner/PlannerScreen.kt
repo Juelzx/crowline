@@ -1,69 +1,241 @@
 package io.github.juelzx.crowline.feature.planner
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
+import io.github.juelzx.crowline.core.map.CrowlineMap
+import io.github.juelzx.crowline.core.model.GeoPoint
+
+private val LocationPermissions = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION,
+)
 
 @Composable
 internal fun PlannerRoute(
     onOpenHistory: () -> Unit,
+    onMissionCreated: (missionId: Long) -> Unit,
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    PlannerScreen(uiState = uiState, onOpenHistory = onOpenHistory)
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        if (grants.values.any { it }) viewModel.onAction(PlannerAction.LocateMe)
+    }
+    val locateMe = {
+        if (context.hasLocationPermission()) {
+            viewModel.onAction(PlannerAction.LocateMe)
+        } else {
+            permissionLauncher.launch(LocationPermissions)
+        }
+    }
+
+    // Center on the user once per screen instance, not again after configuration changes.
+    var initialLocateDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!initialLocateDone) {
+            initialLocateDone = true
+            locateMe()
+        }
+    }
+
+    LaunchedEffect(uiState.createdMissionId) {
+        uiState.createdMissionId?.let { missionId ->
+            onMissionCreated(missionId)
+            viewModel.onAction(PlannerAction.MissionOpened)
+        }
+    }
+
+    PlannerScreen(
+        uiState = uiState,
+        onAction = viewModel::onAction,
+        onLocateMe = locateMe,
+        onOpenHistory = onOpenHistory,
+    )
 }
 
 @Composable
 internal fun PlannerScreen(
     uiState: PlannerUiState,
+    onAction: (PlannerAction) -> Unit,
+    onLocateMe: () -> Unit,
     onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text = stringResource(R.string.feature_planner_title), style = MaterialTheme.typography.headlineMedium)
-        if (uiState.isLoading) {
-            CircularProgressIndicator()
-        } else {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.feature_planner_saved_routes,
-                    uiState.routes.size,
-                    uiState.routes.size,
-                ),
+    val density = LocalDensity.current
+    var sheetHeight by remember { mutableStateOf(0.dp) }
+    val bottomInset = if (uiState.step == PlannerStep.REVIEW) sheetHeight else 0.dp
+
+    Box(modifier = modifier.fillMaxSize()) {
+        CrowlineMap(
+            start = uiState.start,
+            end = uiState.end,
+            userLocation = uiState.userLocation,
+            cameraFocus = uiState.cameraFocus,
+            contentPadding = PaddingValues(bottom = bottomInset),
+            onMapClick = { point -> onAction(PlannerAction.MapTapped(point)) },
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PlannerTopBar(onOpenHistory = onOpenHistory)
+            when (uiState.step) {
+                PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
+                PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))
+                PlannerStep.REVIEW -> Unit
+            }
+        }
+
+        SmallFloatingActionButton(
+            onClick = onLocateMe,
+            containerColor = MaterialTheme.colorScheme.surface,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = bottomInset + 16.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.feature_planner_ic_my_location),
+                contentDescription = stringResource(R.string.feature_planner_locate_me),
             )
         }
-        Button(onClick = onOpenHistory) {
-            Text(text = stringResource(R.string.feature_planner_open_history))
+
+        if (uiState.step == PlannerStep.REVIEW) {
+            LineSheet(
+                uiState = uiState,
+                onAction = onAction,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { size -> sheetHeight = with(density) { size.height.toDp() } },
+            )
         }
+    }
+}
+
+@Composable
+private fun PlannerTopBar(onOpenHistory: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        shadowElevation = 6.dp,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.feature_planner_ic_brand_mark),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(
+                text = stringResource(R.string.feature_planner_app_name),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onOpenHistory) {
+                Icon(
+                    painter = painterResource(R.drawable.feature_planner_ic_history),
+                    contentDescription = stringResource(R.string.feature_planner_open_history),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HintChip(text: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        modifier = modifier,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
+}
+
+private fun Context.hasLocationPermission(): Boolean = LocationPermissions.any { permission ->
+    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PlannerScreenReviewPreview() {
+    CrowlineTheme {
+        PlannerScreen(
+            uiState = PlannerUiState(
+                start = GeoPoint(51.16, 10.45),
+                end = GeoPoint(51.17, 10.47),
+                line = LineSummary(lengthMeters = 1_840.0, bearingDegrees = 35.0),
+                name = "Sonntagslinie",
+                place = PlaceLabelState.Resolved("Stadtpark → Alte Brücke"),
+            ),
+            onAction = {},
+            onLocateMe = {},
+            onOpenHistory = {},
+        )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun PlannerScreenPreview() {
+private fun PlannerScreenEmptyPreview() {
     CrowlineTheme {
-        PlannerScreen(uiState = PlannerUiState(isLoading = false), onOpenHistory = {})
+        PlannerScreen(uiState = PlannerUiState(), onAction = {}, onLocateMe = {}, onOpenHistory = {})
     }
 }

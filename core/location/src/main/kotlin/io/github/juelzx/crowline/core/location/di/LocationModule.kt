@@ -10,6 +10,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
+import io.github.juelzx.crowline.core.domain.location.ReverseGeocoder
+import io.github.juelzx.crowline.core.location.AndroidReverseGeocoder
 import io.github.juelzx.crowline.core.location.FusedLocationTracker
 
 @Module
@@ -18,6 +20,9 @@ internal abstract class LocationModule {
 
     @Binds
     abstract fun bindLocationTracker(impl: FusedLocationTracker): LocationTracker
+
+    @Binds
+    abstract fun bindReverseGeocoder(impl: AndroidReverseGeocoder): ReverseGeocoder
 
     companion object {
         @Provides

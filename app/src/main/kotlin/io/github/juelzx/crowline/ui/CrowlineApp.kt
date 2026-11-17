@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.juelzx.crowline.feature.history.navigation.HistoryNavKey
 import io.github.juelzx.crowline.feature.history.navigation.historyEntry
+import io.github.juelzx.crowline.feature.mission.navigation.MissionNavKey
 import io.github.juelzx.crowline.feature.mission.navigation.missionEntry
 import io.github.juelzx.crowline.feature.planner.navigation.PlannerNavKey
 import io.github.juelzx.crowline.feature.planner.navigation.plannerEntry
@@ -31,7 +32,10 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                plannerEntry(onOpenHistory = { backStack.add(HistoryNavKey) })
+                plannerEntry(
+                    onOpenHistory = { backStack.add(HistoryNavKey) },
+                    onMissionCreated = { missionId -> backStack.add(MissionNavKey(missionId)) },
+                )
                 missionEntry()
                 historyEntry()
             },

@@ -14,7 +14,9 @@ with a unidirectional data flow (MVI-style `UiState` per screen).
 | `core:domain` | Kotlin/JVM | Repository/tracker interfaces and use cases. No Android dependencies, so it can become a KMP module later |
 | `core:data` | Android lib | Repository implementations (offline only, no backend) |
 | `core:database` | Android lib | Room database, entities, DAOs |
-| `core:location` | Android lib | Fused location implementation of `LocationTracker` |
+| `core:location` | Android lib | Fused location (`LocationTracker`) and platform reverse geocoding (`ReverseGeocoder`) |
+| `core:map` | Android lib | `CrowlineMap` composable: MapLibre with free OpenFreeMap tiles, draws the A→B line |
+| `core:testing` | Kotlin/JVM | Shared fakes and test rules, used only from test source sets |
 | `core:designsystem` | Android lib | Material 3 theme and shared UI components |
 | `feature:planner` | Feature | Set A/B on the map, manage routes |
 | `feature:mission` | Feature | Live tracking, deviation, voice alerts |

@@ -7,4 +7,5 @@ dependencies {
     implementation(projects.core.domain)
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.coroutines.play.services)
 }

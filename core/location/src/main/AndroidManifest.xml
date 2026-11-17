@@ -5,5 +5,7 @@
          so ACCESS_BACKGROUND_LOCATION is intentionally not requested. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- The platform Geocoder needs network to resolve place names. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
 </manifest>

@@ -1,20 +1,16 @@
 package io.github.juelzx.crowline.core.domain.tracking
 
 import io.github.juelzx.crowline.core.domain.geo.GeoMath
-import io.github.juelzx.crowline.core.domain.location.LocationTracker
-import io.github.juelzx.crowline.core.domain.repository.MissionRepository
-import io.github.juelzx.crowline.core.domain.repository.RouteRepository
 import io.github.juelzx.crowline.core.domain.repository.TrackRepository
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
 import io.github.juelzx.crowline.core.model.Mission
 import io.github.juelzx.crowline.core.model.MissionStatus
 import io.github.juelzx.crowline.core.model.Route
+import io.github.juelzx.crowline.core.testing.FakeLocationTracker
+import io.github.juelzx.crowline.core.testing.FakeMissionRepository
+import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -30,7 +26,7 @@ class RunMissionTrackingUseCaseTest {
         end = GeoPoint(0.0, 0.01),
         createdAtMillis = 0,
     )
-    private val routes = FakeRouteRepository(route)
+    private val routes = FakeRouteRepository(listOf(route))
     private val missions = FakeMissionRepository()
     private val tracks = FakeTrackRepository()
 
@@ -40,7 +36,7 @@ class RunMissionTrackingUseCaseTest {
         LocationSample(GeoPoint(0.0, metersToDegrees(eastMeters)), accuracyMeters = 5f, timestampMillis = time)
 
     private fun useCase(vararg samples: LocationSample) = RunMissionTrackingUseCase(
-        locationTracker = FakeLocationTracker(samples.toList()),
+        locationTracker = FakeLocationTracker(samples = samples.toList()),
         missionRepository = missions,
         routeRepository = routes,
         trackRepository = tracks,
@@ -89,37 +85,6 @@ class RunMissionTrackingUseCaseTest {
         missions.put(Mission(id = 7, routeId = 1, status = MissionStatus.FINISHED, createdAtMillis = 0))
 
         useCase(sample(0.0, time = 1))(missionId = 7).toList()
-    }
-}
-
-private class FakeLocationTracker(private val samples: List<LocationSample>) : LocationTracker {
-    override fun locationUpdates(intervalMillis: Long): Flow<LocationSample> = samples.asFlow()
-}
-
-private class FakeRouteRepository(private val route: Route) : RouteRepository {
-    override fun observeRoutes(): Flow<List<Route>> = flowOf(listOf(route))
-    override fun observeRoute(id: Long): Flow<Route?> = flowOf(route.takeIf { it.id == id })
-    override suspend fun saveRoute(route: Route): Long = route.id
-    override suspend fun deleteRoute(id: Long) = Unit
-}
-
-private class FakeMissionRepository : MissionRepository {
-    private val missions = MutableStateFlow<Map<Long, Mission>>(emptyMap())
-
-    fun put(mission: Mission) {
-        missions.value += mission.id to mission
-    }
-
-    fun get(id: Long): Mission = missions.value.getValue(id)
-
-    override fun observeMissions(): Flow<List<Mission>> = missions.map { it.values.toList() }
-    override fun observeMission(id: Long): Flow<Mission?> = missions.map { it[id] }
-    override suspend fun createMission(routeId: Long): Long = error("not needed")
-
-    override suspend fun updateStatus(id: Long, status: MissionStatus) = put(get(id).copy(status = status))
-
-    override suspend fun markStarted(id: Long, atMillis: Long) {
-        if (get(id).startedAtMillis == null) put(get(id).copy(startedAtMillis = atMillis))
     }
 }
 

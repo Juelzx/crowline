@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crowline mark: the A→B line on an ink tile. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#14181B"
+        android:pathData="M14,0h20a14,14 0,0 1,14 14v20a14,14 0,0 1,-14 14h-20a14,14 0,0 1,-14 -14v-20a14,14 0,0 1,14 -14z" />
+    <path
+        android:pathData="M13,35L35,13"
+        android:strokeWidth="4"
+        android:strokeColor="#F2622E"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#F4F2EC"
+        android:pathData="M13,30a5,5 0,1 1,0 10a5,5 0,1 1,0 -10z" />
+    <path
+        android:fillColor="#F2622E"
+        android:pathData="M35,8a5,5 0,1 1,0 10a5,5 0,1 1,0 -10z" />
+</vector>

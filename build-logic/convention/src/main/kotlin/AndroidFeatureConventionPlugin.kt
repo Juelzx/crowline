@@ -28,6 +28,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
 
             add("testImplementation", libs.library("kotlinx-coroutines-test"))
             add("testImplementation", libs.library("turbine"))
+            add("testImplementation", project(":core:testing"))
         }
     }
 }

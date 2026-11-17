@@ -1,0 +1,36 @@
+package io.github.juelzx.crowline.core.testing
+
+import io.github.juelzx.crowline.core.domain.location.LocationTracker
+import io.github.juelzx.crowline.core.domain.location.ReverseGeocoder
+import io.github.juelzx.crowline.core.model.GeoPoint
+import io.github.juelzx.crowline.core.model.LocationSample
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
+
+/** Replays [samples] as location updates; [current] answers one-shot requests. */
+class FakeLocationTracker(
+    var samples: List<LocationSample> = emptyList(),
+    var current: LocationSample? = null,
+) : LocationTracker {
+    override fun locationUpdates(intervalMillis: Long): Flow<LocationSample> = samples.asFlow()
+
+    override suspend fun currentLocation(): LocationSample? = current
+}
+
+/**
+ * Resolves names from [names]. Set [gate] to hold lookups until it completes, e.g. to observe a
+ * loading state.
+ */
+class FakeReverseGeocoder(
+    private val names: Map<GeoPoint, String> = emptyMap(),
+) : ReverseGeocoder {
+    var gate: CompletableDeferred<Unit>? = null
+    val requests = mutableListOf<GeoPoint>()
+
+    override suspend fun placeName(point: GeoPoint): String? {
+        requests += point
+        gate?.await()
+        return names[point]
+    }
+}

@@ -1,9 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_planner_title">Gerade Linie planen</string>
-    <string name="feature_planner_open_history">Verlauf anzeigen</string>
-    <plurals name="feature_planner_saved_routes">
-        <item quantity="one">%d gespeicherte Strecke</item>
-        <item quantity="other">%d gespeicherte Strecken</item>
-    </plurals>
+    <string name="feature_planner_open_history">Missionen</string>
+    <string name="feature_planner_locate_me">Mein Standort</string>
+    <string name="feature_planner_hint_start">Tippe auf die Karte, um Start A zu setzen</string>
+    <string name="feature_planner_hint_end">Jetzt Ziel B antippen</string>
+    <string name="feature_planner_name_label">Eigener Name</string>
+    <string name="feature_planner_name_placeholder">z. B. Sonntagslinie</string>
+    <string name="feature_planner_place_loading">Ort wird ermittelt…</string>
+    <string name="feature_planner_place_auto">%1$s · automatisch aus der Karte</string>
+    <string name="feature_planner_place_open_terrain">Offenes Gelände · %1$s</string>
+    <string name="feature_planner_length">Länge</string>
+    <string name="feature_planner_bearing">Kurs</string>
+    <string name="feature_planner_radius">Zielradius</string>
+    <string name="feature_planner_meters">%1$d m</string>
+    <string name="feature_planner_kilometers">%1$.2f km</string>
+    <string name="feature_planner_reset">Neu setzen</string>
+    <string name="feature_planner_start_mission">Mission starten</string>
+    <string-array name="feature_planner_compass_points">
+        <item>N</item>
+        <item>NNO</item>
+        <item>NO</item>
+        <item>ONO</item>
+        <item>O</item>
+        <item>OSO</item>
+        <item>SO</item>
+        <item>SSO</item>
+        <item>S</item>
+        <item>SSW</item>
+        <item>SW</item>
+        <item>WSW</item>
+        <item>W</item>
+        <item>WNW</item>
+        <item>NW</item>
+        <item>NNW</item>
+    </string-array>
 </resources>

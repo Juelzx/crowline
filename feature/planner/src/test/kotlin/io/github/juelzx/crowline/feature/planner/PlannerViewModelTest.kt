@@ -1,0 +1,162 @@
+package io.github.juelzx.crowline.feature.planner
+
+import io.github.juelzx.crowline.core.domain.geo.StraightLine
+import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
+import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
+import io.github.juelzx.crowline.core.model.GeoPoint
+import io.github.juelzx.crowline.core.model.LocationSample
+import io.github.juelzx.crowline.core.testing.FakeLocationTracker
+import io.github.juelzx.crowline.core.testing.FakeMissionRepository
+import io.github.juelzx.crowline.core.testing.FakeReverseGeocoder
+import io.github.juelzx.crowline.core.testing.FakeRouteRepository
+import io.github.juelzx.crowline.core.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+
+class PlannerViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val a = GeoPoint(51.16, 10.45)
+    private val b = GeoPoint(51.17, 10.47)
+    private val c = GeoPoint(51.18, 10.40)
+
+    private val locationTracker = FakeLocationTracker()
+    private val geocoder = FakeReverseGeocoder(mapOf(a to "Stadtpark", b to "Alte Brücke"))
+    private val routes = FakeRouteRepository()
+    private val missions = FakeMissionRepository()
+
+    private val viewModel = PlannerViewModel(
+        locationTracker = locationTracker,
+        resolvePlaceLabel = ResolvePlaceLabelUseCase(geocoder),
+        createLineMission = CreateLineMissionUseCase(routes, missions),
+    )
+
+    private val state get() = viewModel.uiState.value
+
+    private fun tap(point: GeoPoint) = viewModel.onAction(PlannerAction.MapTapped(point))
+
+    @Test
+    fun `two taps set A and B and describe the line`() {
+        assertEquals(PlannerStep.PLACE_START, state.step)
+
+        tap(a)
+        assertEquals(PlannerStep.PLACE_END, state.step)
+        assertEquals(a, state.start)
+
+        tap(b)
+        assertEquals(PlannerStep.REVIEW, state.step)
+        assertEquals(b, state.end)
+        val expected = StraightLine(a, b)
+        assertEquals(expected.lengthMeters, state.line!!.lengthMeters, 1e-6)
+        assertEquals(expected.bearingDegrees, state.line!!.bearingDegrees, 1e-6)
+        assertEquals(PlaceLabelState.Resolved("Stadtpark → Alte Brücke"), state.place)
+    }
+
+    @Test
+    fun `tapping A again does not create a zero-length line`() {
+        tap(a)
+        tap(a)
+
+        assertEquals(PlannerStep.PLACE_END, state.step)
+    }
+
+    @Test
+    fun `a further tap starts a new line there`() {
+        tap(a)
+        tap(b)
+        tap(c)
+
+        assertEquals(c, state.start)
+        assertNull(state.end)
+        assertNull(state.line)
+        assertNull(state.place)
+    }
+
+    @Test
+    fun `reset clears the line but keeps the name`() {
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.NameChanged("Sonntagslinie"))
+
+        viewModel.onAction(PlannerAction.ResetLine)
+
+        assertEquals(PlannerStep.PLACE_START, state.step)
+        assertEquals("Sonntagslinie", state.name)
+    }
+
+    @Test
+    fun `the place is loading until the lookup returns`() {
+        val gate = CompletableDeferred<Unit>()
+        geocoder.gate = gate
+        tap(a)
+        tap(b)
+        assertEquals(PlaceLabelState.Loading, state.place)
+
+        gate.complete(Unit)
+
+        assertEquals(PlaceLabelState.Resolved("Stadtpark → Alte Brücke"), state.place)
+    }
+
+    @Test
+    fun `starting a mission saves the route with name and place`() {
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.NameChanged("Sonntagslinie"))
+
+        viewModel.onAction(PlannerAction.StartMission)
+
+        val route = routes.current.single()
+        assertEquals("Sonntagslinie", route.name)
+        assertEquals("Stadtpark → Alte Brücke", route.placeLabel)
+        val missionId = state.createdMissionId!!
+        assertEquals(route.id, missions.get(missionId).routeId)
+
+        viewModel.onAction(PlannerAction.MissionOpened)
+        assertNull(state.createdMissionId)
+    }
+
+    @Test
+    fun `starting a mission waits for a pending place lookup`() {
+        val gate = CompletableDeferred<Unit>()
+        geocoder.gate = gate
+        tap(a)
+        tap(b)
+
+        viewModel.onAction(PlannerAction.StartMission)
+        assertEquals(true, state.isCreatingMission)
+        assertEquals(emptyList<Any>(), routes.current)
+
+        gate.complete(Unit)
+
+        assertEquals("Stadtpark → Alte Brücke", routes.current.single().placeLabel)
+        assertEquals(false, state.isCreatingMission)
+    }
+
+    @Test
+    fun `locate me shows the position and moves the camera`() {
+        val initialFocus = state.cameraFocus!!
+        locationTracker.current = LocationSample(c, accuracyMeters = 5f, timestampMillis = 0)
+
+        viewModel.onAction(PlannerAction.LocateMe)
+
+        assertEquals(c, state.userLocation)
+        assertEquals(c, state.cameraFocus!!.target)
+        assertNotEquals(initialFocus.requestId, state.cameraFocus!!.requestId)
+    }
+
+    @Test
+    fun `without a fix the camera stays put`() {
+        val initialFocus = state.cameraFocus
+
+        viewModel.onAction(PlannerAction.LocateMe)
+
+        assertEquals(initialFocus, state.cameraFocus)
+        assertNull(state.userLocation)
+    }
+}

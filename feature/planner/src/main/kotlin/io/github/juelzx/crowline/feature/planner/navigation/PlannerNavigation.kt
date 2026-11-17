@@ -8,8 +8,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object PlannerNavKey : NavKey
 
-fun EntryProviderScope<NavKey>.plannerEntry(onOpenHistory: () -> Unit) {
+fun EntryProviderScope<NavKey>.plannerEntry(
+    onOpenHistory: () -> Unit,
+    onMissionCreated: (missionId: Long) -> Unit,
+) {
     entry<PlannerNavKey> {
-        PlannerRoute(onOpenHistory = onOpenHistory)
+        PlannerRoute(onOpenHistory = onOpenHistory, onMissionCreated = onMissionCreated)
     }
 }

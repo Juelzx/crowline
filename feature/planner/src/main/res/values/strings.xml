@@ -1,9 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_planner_title">Plan a straight line</string>
-    <string name="feature_planner_open_history">Show history</string>
-    <plurals name="feature_planner_saved_routes">
-        <item quantity="one">%d saved route</item>
-        <item quantity="other">%d saved routes</item>
-    </plurals>
+    <string name="feature_planner_app_name" translatable="false">Crowline</string>
+    <string name="feature_planner_open_history">Missions</string>
+    <string name="feature_planner_locate_me">My location</string>
+    <string name="feature_planner_hint_start">Tap the map to set start A</string>
+    <string name="feature_planner_hint_end">Now tap finish B</string>
+    <string name="feature_planner_name_label">Your name for the line</string>
+    <string name="feature_planner_name_placeholder">e.g. Sunday line</string>
+    <string name="feature_planner_place_loading">Looking up place…</string>
+    <string name="feature_planner_place_auto">%1$s · from the map</string>
+    <string name="feature_planner_place_open_terrain">Open terrain · %1$s</string>
+    <string name="feature_planner_coordinates" translatable="false">%1$.3f° %2$s %3$.3f° %4$s</string>
+    <string name="feature_planner_length">Length</string>
+    <string name="feature_planner_bearing">Bearing</string>
+    <string name="feature_planner_radius">Finish radius</string>
+    <string name="feature_planner_meters">%1$d m</string>
+    <string name="feature_planner_kilometers">%1$.2f km</string>
+    <string name="feature_planner_bearing_value" translatable="false">%1$d° %2$s</string>
+    <string name="feature_planner_reset">Reset</string>
+    <string name="feature_planner_start_mission">Start mission</string>
+    <!-- 16-wind compass rose starting at north, clockwise. -->
+    <string-array name="feature_planner_compass_points">
+        <item>N</item>
+        <item>NNE</item>
+        <item>NE</item>
+        <item>ENE</item>
+        <item>E</item>
+        <item>ESE</item>
+        <item>SE</item>
+        <item>SSE</item>
+        <item>S</item>
+        <item>SSW</item>
+        <item>SW</item>
+        <item>WSW</item>
+        <item>W</item>
+        <item>WNW</item>
+        <item>NW</item>
+        <item>NNW</item>
+    </string-array>
 </resources>
