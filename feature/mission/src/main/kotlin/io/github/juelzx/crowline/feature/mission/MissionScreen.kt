@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
+import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.map.CrowlineMap
 import io.github.juelzx.crowline.core.model.GeoPoint
@@ -65,6 +66,8 @@ internal fun MissionRoute(
     ),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Read only inside the compass, so heading changes don't recompose the whole screen.
+    val magneticHeading = viewModel.magneticHeading.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
 
@@ -96,6 +99,7 @@ internal fun MissionRoute(
             viewModel.onAction(MissionAction.SimulateWalk)
         },
         onStopSimulation = { viewModel.onAction(MissionAction.StopSimulation) },
+        magneticHeading = { magneticHeading.value },
     )
 }
 
@@ -110,6 +114,7 @@ internal fun MissionScreen(
     modifier: Modifier = Modifier,
     onSimulate: () -> Unit = {},
     onStopSimulation: () -> Unit = {},
+    magneticHeading: () -> Double? = { null },
 ) {
     val mission = uiState.mission
     val route = uiState.route
@@ -130,6 +135,7 @@ internal fun MissionScreen(
             onBack = onBack,
             onSimulate = onSimulate,
             onStopSimulation = onStopSimulation,
+            magneticHeading = magneticHeading,
             modifier = modifier,
         )
     }
@@ -146,6 +152,7 @@ private fun MissionContent(
     onBack: () -> Unit,
     onSimulate: () -> Unit,
     onStopSimulation: () -> Unit,
+    magneticHeading: () -> Double?,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -175,6 +182,20 @@ private fun MissionContent(
         ) {
             MissionTopBar(route = route, onBack = onBack)
             SimulationBar(uiState = uiState, onSimulate = onSimulate, onStop = onStopSimulation)
+        }
+
+        val phase = uiState.live?.phase
+        if (position != null && phase != null && phase != TrackingPhase.FINISHED) {
+            val toStart = phase == TrackingPhase.APPROACHING_START
+            CompassBadge(
+                position = position,
+                target = if (toStart) route.start else route.end,
+                targetLabel = if (toStart) "A" else "B",
+                magneticHeading = magneticHeading,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp, bottom = panelHeight + 16.dp),
+            )
         }
 
         if (position != null) {

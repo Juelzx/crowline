@@ -9,10 +9,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.juelzx.crowline.core.domain.location.HeadingSensor
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
 import io.github.juelzx.crowline.core.domain.location.ReverseGeocoder
 import io.github.juelzx.crowline.core.location.AndroidReverseGeocoder
 import io.github.juelzx.crowline.core.location.FusedLocationTracker
+import io.github.juelzx.crowline.core.location.RotationVectorHeadingSensor
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -23,6 +25,9 @@ internal abstract class LocationModule {
 
     @Binds
     abstract fun bindReverseGeocoder(impl: AndroidReverseGeocoder): ReverseGeocoder
+
+    @Binds
+    abstract fun bindHeadingSensor(impl: RotationVectorHeadingSensor): HeadingSensor
 
     companion object {
         @Provides

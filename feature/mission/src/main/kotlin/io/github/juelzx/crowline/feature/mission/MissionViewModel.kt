@@ -6,6 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.juelzx.crowline.core.domain.location.HeadingSensor
 import io.github.juelzx.crowline.core.domain.location.SimulationState
 import io.github.juelzx.crowline.core.domain.location.WalkSimulator
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
@@ -20,6 +21,7 @@ import io.github.juelzx.crowline.core.model.Route
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 data class MissionUiState(
@@ -67,7 +69,13 @@ class MissionViewModel @AssistedInject constructor(
     observeMissionProgress: ObserveMissionProgressUseCase,
     private val trackingController: TrackingController,
     private val walkSimulator: WalkSimulator,
+    headingSensor: HeadingSensor,
 ) : ViewModel() {
+
+    /** Phone heading for the compass; the sensor only runs while the screen collects it. */
+    val magneticHeading: StateFlow<Double?> = headingSensor.magneticHeadings()
+        .map<Double, Double?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
 
     val uiState: StateFlow<MissionUiState> = combine(
         observeMissionProgress(missionId),

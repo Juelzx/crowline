@@ -61,4 +61,7 @@
     <string name="feature_mission_simulate_retry">Try again</string>
     <string name="feature_mission_simulate_needs_mock">Select Crowline under Developer options → “Select mock location app”.</string>
     <string name="feature_mission_open_developer_options">Developer options</string>
+
+    <string name="feature_mission_compass_label">%1$s · %2$s</string>
+    <string name="feature_mission_compass_description">Direction to %1$s, %2$s away</string>
 </resources>

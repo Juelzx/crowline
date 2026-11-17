@@ -60,4 +60,7 @@
     <string name="feature_mission_simulate_retry">Erneut versuchen</string>
     <string name="feature_mission_simulate_needs_mock">Wähle Crowline in den Entwickleroptionen unter „App für simulierte Standorte auswählen“.</string>
     <string name="feature_mission_open_developer_options">Entwickleroptionen</string>
+
+    <string name="feature_mission_compass_label">%1$s · %2$s</string>
+    <string name="feature_mission_compass_description">Richtung zu %1$s, noch %2$s</string>
 </resources>
