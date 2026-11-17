@@ -62,7 +62,7 @@ internal fun MissionPanel(
             StatusRow(uiState)
             Readout(uiState)
             ProgressSection(uiState, line)
-            LiveScore(uiState)
+            LiveScoreSection(uiState)
             if (permissionDenied) {
                 Text(
                     text = stringResource(R.string.feature_mission_permission_needed),
@@ -153,41 +153,7 @@ private fun ProgressSection(uiState: MissionUiState, line: StraightLine) {
 }
 
 @Composable
-private fun LiveScore(uiState: MissionUiState) {
-    val hasScore = uiState.score.walkedMeters > 0
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            text = stringResource(R.string.feature_mission_live_score).uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DeviationBand.entries.forEachIndexed { index, band ->
-                val share = uiState.score.shareWithin(band)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (hasScore) {
-                            stringResource(R.string.feature_mission_percent, (share * Percent).roundToInt())
-                        } else {
-                            stringResource(R.string.feature_mission_no_value)
-                        },
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Meter(fraction = share.toFloat(), color = DeviationColors.forBand(index).container, height = 6)
-                    Text(
-                        text = stringResource(R.string.feature_mission_band_label, band.maxMeters),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Meter(fraction: Float, color: Color, height: Int) {
+internal fun Meter(fraction: Float, color: Color, height: Int) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -253,4 +219,3 @@ private fun ButtonContent(icon: Int, label: String) {
     Text(label, fontWeight = FontWeight.Bold)
 }
 
-private const val Percent = 100
