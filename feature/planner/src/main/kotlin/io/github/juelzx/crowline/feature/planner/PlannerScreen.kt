@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.juelzx.crowline.core.designsystem.component.ActionBanner
+import io.github.juelzx.crowline.core.designsystem.component.SystemSettings
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.core.map.CrowlineMap
@@ -60,6 +62,7 @@ internal fun PlannerRoute(
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val locationEnabled by viewModel.locationEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -97,6 +100,7 @@ internal fun PlannerRoute(
         onLocateMe = locateMe,
         onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
+        locationEnabled = locationEnabled,
     )
 }
 
@@ -108,6 +112,7 @@ internal fun PlannerScreen(
     onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit = {},
+    locationEnabled: Boolean = true,
 ) {
     val density = LocalDensity.current
     var sheetHeight by remember { mutableStateOf(0.dp) }
@@ -132,6 +137,15 @@ internal fun PlannerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PlannerTopBar(onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings)
+            if (!locationEnabled) {
+                val context = LocalContext.current
+                ActionBanner(
+                    text = stringResource(R.string.feature_planner_location_off),
+                    actionLabel = stringResource(R.string.feature_planner_turn_on),
+                    onAction = { SystemSettings.openLocation(context) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             when (uiState.step) {
                 PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
                 PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))

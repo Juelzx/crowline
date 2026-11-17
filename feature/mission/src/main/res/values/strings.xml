@@ -59,7 +59,10 @@
     <string name="feature_mission_abort_text">This attempt ends and cannot be resumed. The track walked so far stays saved.</string>
     <string name="feature_mission_abort_confirm">Abort</string>
     <string name="feature_mission_abort_dismiss">Keep going</string>
-    <string name="feature_mission_permission_needed">Precise location is required to track the mission.</string>
+    <string name="feature_mission_permission_needed">Location access is needed to track the line.</string>
+    <string name="feature_mission_location_off">Location is turned off.</string>
+    <string name="feature_mission_turn_on">Turn on</string>
+    <string name="feature_mission_open_settings">Settings</string>
 
     <!-- Debug-only walk simulation -->
     <string name="feature_mission_simulate_hint">Debug: test without walking</string>

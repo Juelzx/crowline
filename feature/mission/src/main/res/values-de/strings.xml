@@ -57,7 +57,10 @@
     <string name="feature_mission_abort_text">Der Versuch endet und kann nicht fortgesetzt werden. Der bisher gelaufene Track bleibt gespeichert.</string>
     <string name="feature_mission_abort_confirm">Abbrechen</string>
     <string name="feature_mission_abort_dismiss">Weiterlaufen</string>
-    <string name="feature_mission_permission_needed">Für das Tracking wird der genaue Standort benötigt.</string>
+    <string name="feature_mission_permission_needed">Für die Linie braucht Crowline Zugriff auf den Standort.</string>
+    <string name="feature_mission_location_off">Der Standort ist ausgeschaltet.</string>
+    <string name="feature_mission_turn_on">Einschalten</string>
+    <string name="feature_mission_open_settings">Einstellungen</string>
 
     <!-- Lauf-Simulation (nur Debug) -->
     <string name="feature_mission_simulate_hint">Debug: testen ohne zu laufen</string>

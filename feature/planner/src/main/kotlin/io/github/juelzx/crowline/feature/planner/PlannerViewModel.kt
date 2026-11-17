@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
+import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
@@ -12,7 +13,9 @@ import io.github.juelzx.crowline.core.model.GeoPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -71,6 +74,7 @@ sealed interface PlannerAction {
 @HiltViewModel
 class PlannerViewModel @Inject constructor(
     private val locationTracker: LocationTracker,
+    locationSettings: LocationSettings,
     private val resolvePlaceLabel: ResolvePlaceLabelUseCase,
     private val createLineMission: CreateLineMissionUseCase,
 ) : ViewModel() {
@@ -82,6 +86,10 @@ class PlannerViewModel @Inject constructor(
         PlannerUiState(cameraFocus = CameraFocus.Point(OverviewCenter, OverviewZoom, cameraRequests)),
     )
     val uiState: StateFlow<PlannerUiState> = _uiState.asStateFlow()
+
+    /** System location switch; when off, the planner offers a shortcut to turn it on. */
+    val locationEnabled: StateFlow<Boolean> = locationSettings.isLocationEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = true)
 
     fun onAction(action: PlannerAction) {
         when (action) {
@@ -165,5 +173,6 @@ class PlannerViewModel @Inject constructor(
         val OverviewCenter = GeoPoint(latitude = 51.16, longitude = 10.45)
         const val OverviewZoom = 4.5
         const val LocatedZoom = 15.0
+        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

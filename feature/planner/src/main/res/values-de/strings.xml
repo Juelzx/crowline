@@ -2,6 +2,8 @@
 <resources>
     <string name="feature_planner_open_history">Missionen</string>
     <string name="feature_planner_locate_me">Mein Standort</string>
+    <string name="feature_planner_location_off">Der Standort ist ausgeschaltet.</string>
+    <string name="feature_planner_turn_on">Einschalten</string>
     <string name="feature_planner_open_settings">Einstellungen</string>
     <string name="feature_planner_hint_start">Tippe auf die Karte, um Start A zu setzen</string>
     <string name="feature_planner_hint_end">Jetzt Ziel B antippen</string>

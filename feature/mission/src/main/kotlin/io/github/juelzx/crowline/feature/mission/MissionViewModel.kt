@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.juelzx.crowline.core.domain.location.HeadingSensor
+import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.SimulationState
 import io.github.juelzx.crowline.core.domain.location.WalkSimulator
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
@@ -37,6 +38,8 @@ data class MissionUiState(
     /** Debug builds can replay a fake walk along the line. */
     val canSimulate: Boolean = false,
     val simulation: SimulationState = SimulationState.Idle,
+    /** System location switch; tracking cannot work while it is off. */
+    val locationEnabled: Boolean = true,
 ) {
     val isTracking: Boolean get() = live != null
 
@@ -70,6 +73,7 @@ class MissionViewModel @AssistedInject constructor(
     private val trackingController: TrackingController,
     private val walkSimulator: WalkSimulator,
     headingSensor: HeadingSensor,
+    locationSettings: LocationSettings,
 ) : ViewModel() {
 
     /** Phone heading for the compass; the sensor only runs while the screen collects it. */
@@ -81,7 +85,8 @@ class MissionViewModel @AssistedInject constructor(
         observeMissionProgress(missionId),
         trackingController.status,
         walkSimulator.state,
-    ) { progress, status, simulation ->
+        locationSettings.isLocationEnabled,
+    ) { progress, status, simulation, locationEnabled ->
         val live = (status as? TrackingStatus.Running)?.live?.takeIf { it.missionId == missionId }
         MissionUiState(
             isLoading = false,
@@ -92,6 +97,7 @@ class MissionViewModel @AssistedInject constructor(
             live = live,
             canSimulate = walkSimulator.isAvailable,
             simulation = simulation,
+            locationEnabled = locationEnabled,
         )
     }.stateIn(
         scope = viewModelScope,

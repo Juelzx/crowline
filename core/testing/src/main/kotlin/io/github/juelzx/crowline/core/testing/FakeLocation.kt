@@ -1,11 +1,14 @@
 package io.github.juelzx.crowline.core.testing
 
+import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
 import io.github.juelzx.crowline.core.domain.location.ReverseGeocoder
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asFlow
 
 /**
@@ -36,5 +39,16 @@ class FakeReverseGeocoder(
         requests += point
         gate?.await()
         return names[point]
+    }
+}
+
+/** Location switch the test can flip. */
+class FakeLocationSettings(enabled: Boolean = true) : LocationSettings {
+    private val state = MutableStateFlow(enabled)
+
+    override val isLocationEnabled: StateFlow<Boolean> = state
+
+    fun setEnabled(enabled: Boolean) {
+        state.value = enabled
     }
 }

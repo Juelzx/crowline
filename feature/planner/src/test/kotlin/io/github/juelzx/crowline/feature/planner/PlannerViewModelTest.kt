@@ -6,6 +6,7 @@ import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
+import io.github.juelzx.crowline.core.testing.FakeLocationSettings
 import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeReverseGeocoder
@@ -32,11 +33,15 @@ class PlannerViewModelTest {
     private val routes = FakeRouteRepository()
     private val missions = FakeMissionRepository()
 
-    private val viewModel = PlannerViewModel(
-        locationTracker = locationTracker,
-        resolvePlaceLabel = ResolvePlaceLabelUseCase(geocoder),
-        createLineMission = CreateLineMissionUseCase(routes, missions),
-    )
+    // Lazy: the ViewModel scope must be created after the rule has replaced Dispatchers.Main.
+    private val viewModel by lazy {
+        PlannerViewModel(
+            locationTracker = locationTracker,
+            locationSettings = FakeLocationSettings(),
+            resolvePlaceLabel = ResolvePlaceLabelUseCase(geocoder),
+            createLineMission = CreateLineMissionUseCase(routes, missions),
+        )
+    }
 
     private val state get() = viewModel.uiState.value
 

@@ -46,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
@@ -72,6 +73,12 @@ internal fun MissionRoute(
     val magneticHeading = viewModel.magneticHeading.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
+
+    // Coming back from the app settings with the permission granted clears the warning.
+    LifecycleResumeEffect(Unit) {
+        if (context.hasFineLocation()) permissionDenied = false
+        onPauseOrDispose { }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -188,7 +195,11 @@ private fun MissionContent(
         ) {
             MissionTopBar(route = route, onBack = onBack)
             SimulationBar(uiState = uiState, onSimulate = onSimulate, onStop = onStopSimulation)
-            uiState.live?.gps?.takeIf { it.isWeak }?.let { GpsWarningBanner(it) }
+            SetupBanners(
+                locationEnabled = uiState.locationEnabled,
+                permissionDenied = permissionDenied,
+            )
+            uiState.live?.gps?.takeIf { it.isWeak && uiState.locationEnabled }?.let { GpsWarningBanner(it) }
         }
 
         val phase = uiState.live?.phase
@@ -226,7 +237,6 @@ private fun MissionContent(
         MissionPanel(
             uiState = uiState,
             line = line,
-            permissionDenied = permissionDenied,
             onStart = onStart,
             onPause = onPause,
             onAbort = { confirmAbort = true },

@@ -48,7 +48,6 @@ import kotlin.math.roundToInt
 internal fun MissionPanel(
     uiState: MissionUiState,
     line: StraightLine,
-    permissionDenied: Boolean,
     onStart: () -> Unit,
     onPause: () -> Unit,
     onAbort: () -> Unit,
@@ -67,13 +66,6 @@ internal fun MissionPanel(
             Readout(uiState) { StatusLine(uiState) }
             ProgressLine(uiState, line)
             LiveScoreSection(uiState)
-            if (permissionDenied) {
-                Text(
-                    text = stringResource(R.string.feature_mission_permission_needed),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
             MissionControls(uiState, onStart, onPause, onAbort, onDone)
         }
     }
