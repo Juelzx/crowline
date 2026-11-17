@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.juelzx.crowline.core.designsystem.format.formatDuration
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
 import io.github.juelzx.crowline.core.domain.usecase.MissionProgress
 import io.github.juelzx.crowline.core.map.CameraFocus
@@ -70,9 +71,14 @@ internal fun ScoreCard(progress: MissionProgress) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(
-                        if (hasScore) R.string.feature_history_hero_hint else R.string.feature_history_hero_empty,
-                    ),
+                    text = if (hasScore) {
+                        stringResource(
+                            R.string.feature_history_hero_hint,
+                            formatShortDistance(DeviationBand.WITHIN_25.maxMeters.toDouble()),
+                        )
+                    } else {
+                        stringResource(R.string.feature_history_hero_empty)
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -96,7 +102,10 @@ internal fun BandsCard(score: MissionScore) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.feature_history_band_label, band.maxMeters),
+                        text = stringResource(
+                            R.string.feature_history_band_label,
+                            formatShortDistance(band.maxMeters.toDouble()),
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.width(64.dp),
                     )
@@ -123,12 +132,12 @@ internal fun StatsRow(progress: MissionProgress) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatTile(
             label = stringResource(R.string.feature_history_stat_max),
-            value = stringResource(R.string.feature_history_meters, score.maxDeviationMeters.roundToInt()),
+            value = formatShortDistance(score.maxDeviationMeters),
             modifier = Modifier.weight(1f),
         )
         StatTile(
             label = stringResource(R.string.feature_history_stat_average),
-            value = stringResource(R.string.feature_history_meters, score.averageDeviationMeters.roundToInt()),
+            value = formatShortDistance(score.averageDeviationMeters),
             modifier = Modifier.weight(1f),
         )
         StatTile(

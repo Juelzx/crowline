@@ -13,8 +13,6 @@
     <string name="feature_planner_length">Länge</string>
     <string name="feature_planner_bearing">Kurs</string>
     <string name="feature_planner_radius">Zielradius</string>
-    <string name="feature_planner_meters">%1$d m</string>
-    <string name="feature_planner_kilometers">%1$.2f km</string>
     <string name="feature_planner_reset">Neu setzen</string>
     <string name="feature_planner_start_mission">Mission starten</string>
     <string-array name="feature_planner_compass_points">

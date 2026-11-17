@@ -2,6 +2,11 @@
 <resources>
     <string name="crowline_distance_meters">%1$d m</string>
     <string name="crowline_distance_kilometers">%1$.2f km</string>
+    <string name="crowline_distance_feet">%1$d ft</string>
+    <string name="crowline_distance_miles">%1$.2f mi</string>
+    <string name="crowline_distance_short" translatable="false">%1$s %2$s</string>
+    <string name="crowline_unit_meters" translatable="false">m</string>
+    <string name="crowline_unit_feet" translatable="false">ft</string>
     <string name="crowline_duration_minutes" translatable="false">%1$d:%2$02d</string>
     <string name="crowline_duration_hours" translatable="false">%1$d:%2$02d:%3$02d</string>
 </resources>

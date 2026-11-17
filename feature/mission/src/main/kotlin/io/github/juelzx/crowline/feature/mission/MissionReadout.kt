@@ -14,6 +14,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.juelzx.crowline.core.designsystem.format.formatDistance
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
+import io.github.juelzx.crowline.core.designsystem.format.shortDistanceParts
 import io.github.juelzx.crowline.core.domain.tracking.TrackingConfig
 import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
 import io.github.juelzx.crowline.core.model.MissionStatus
@@ -71,14 +74,14 @@ private fun IdleReadout(uiState: MissionUiState, header: @Composable () -> Unit)
         MissionStatus.FINISHED -> stringResource(R.string.feature_mission_finished) to stringResource(
             R.string.feature_mission_finished_hint,
             formatDistance(uiState.score.walkedMeters),
-            uiState.score.maxDeviationMeters.roundToInt(),
+            formatShortDistance(uiState.score.maxDeviationMeters),
         )
         MissionStatus.ABORTED ->
             stringResource(R.string.feature_mission_status_aborted) to
                 stringResource(R.string.feature_mission_aborted_hint)
         MissionStatus.PLANNED, null -> stringResource(R.string.feature_mission_planned_title) to stringResource(
             R.string.feature_mission_planned_hint,
-            TrackingConfig().startRadiusMeters.roundToInt(),
+            formatShortDistance(TrackingConfig().startRadiusMeters),
         )
         MissionStatus.ACTIVE, MissionStatus.PAUSED ->
             stringResource(R.string.feature_mission_status_paused) to
@@ -89,16 +92,17 @@ private fun IdleReadout(uiState: MissionUiState, header: @Composable () -> Unit)
 
 @Composable
 private fun NumberReadout(meters: Double, title: String, hint: String?, header: @Composable () -> Unit) {
+    val distance = shortDistanceParts(meters)
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = meters.roundToInt().toString(),
+                text = distance.value,
                 fontSize = NumberSize,
                 lineHeight = NumberSize,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = stringResource(R.string.feature_mission_unit_meters),
+                text = distance.unit,
                 fontSize = UnitSize,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),

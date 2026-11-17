@@ -9,10 +9,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.juelzx.crowline.core.designsystem.format.LocalUnitSystem
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.ui.CrowlineApp
 
@@ -25,16 +27,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            CrowlineTheme {
-                val needsOnboarding by viewModel.needsOnboarding.collectAsStateWithLifecycle()
-                when (val startWithOnboarding = needsOnboarding) {
-                    // One DataStore read, typically a few milliseconds: keep the plain background.
-                    null -> Box(
-                        Modifier
-                            .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.background),
-                    )
-                    else -> CrowlineApp(startWithOnboarding = startWithOnboarding)
+            val unitSystem by viewModel.unitSystem.collectAsStateWithLifecycle()
+            CompositionLocalProvider(LocalUnitSystem provides unitSystem) {
+                CrowlineTheme {
+                    val needsOnboarding by viewModel.needsOnboarding.collectAsStateWithLifecycle()
+                    when (val startWithOnboarding = needsOnboarding) {
+                        // One DataStore read, typically a few milliseconds: keep the plain background.
+                        null -> Box(
+                            Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background),
+                        )
+                        else -> CrowlineApp(startWithOnboarding = startWithOnboarding)
+                    }
                 }
             }
         }

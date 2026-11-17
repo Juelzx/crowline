@@ -1,16 +1,9 @@
 package io.github.juelzx.crowline.feature.mission
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
 import io.github.juelzx.crowline.core.model.DeviationBand
 import io.github.juelzx.crowline.core.model.MissionStatus
-import kotlin.math.roundToInt
-
-// Metric only for now; imperial follows with the settings screen.
-
-private const val MetersPerKilometer = 1_000.0
 
 /** Below this offset the walker is told to simply hold the course. */
 internal const val OnLineToleranceMeters = 5.0
@@ -36,14 +29,6 @@ internal fun MissionUiState.progressFraction(line: StraightLine): Double {
         else -> 0.0
     }.coerceIn(0.0, 1.0)
 }
-
-@Composable
-internal fun formatDistance(meters: Double): String =
-    if (meters < MetersPerKilometer) {
-        stringResource(R.string.feature_mission_meters, meters.roundToInt())
-    } else {
-        stringResource(R.string.feature_mission_kilometers, meters / MetersPerKilometer)
-    }
 
 internal fun MissionStatus.label(): Int = when (this) {
     MissionStatus.PLANNED -> R.string.feature_mission_status_planned

@@ -5,9 +5,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import io.github.juelzx.crowline.core.domain.repository.SettingsRepository
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertConfig
+import io.github.juelzx.crowline.core.model.UnitSystem
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -48,6 +51,20 @@ internal class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[VoiceRepeatSeconds] = seconds }
     }
 
+    override val unitSystem: Flow<UnitSystem> = dataStore.data
+        .map { preferences ->
+            preferences[Units]?.let { stored -> UnitSystem.entries.find { it.name == stored } } ?: regionDefault()
+        }
+        .distinctUntilChanged()
+
+    override suspend fun setUnitSystem(unitSystem: UnitSystem) {
+        dataStore.edit { it[Units] = unitSystem.name }
+    }
+
+    /** Feet and miles where they are the everyday units for distances on foot. */
+    private fun regionDefault(): UnitSystem =
+        if (Locale.getDefault().country in ImperialRegions) UnitSystem.IMPERIAL else UnitSystem.METRIC
+
     override val acceptedSafetyNoticeVersion: Flow<Int> = dataStore.data
         .map { preferences -> preferences[SafetyNoticeVersion] ?: 0 }
         .distinctUntilChanged()
@@ -62,5 +79,7 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val VoiceThresholds = stringSetPreferencesKey("voice_alert_thresholds_m")
         val VoiceRepeatSeconds = intPreferencesKey("voice_alert_repeat_s")
         val SafetyNoticeVersion = intPreferencesKey("safety_notice_accepted_version")
+        val Units = stringPreferencesKey("unit_system")
+        val ImperialRegions = setOf("US", "GB", "LR", "MM")
     }
 }

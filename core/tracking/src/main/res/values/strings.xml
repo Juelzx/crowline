@@ -5,9 +5,9 @@
     <string name="core_tracking_waiting_for_gps">Waiting for GPS…</string>
     <string name="core_tracking_gps_weak">Weak GPS – scoring paused</string>
     <string name="core_tracking_gps_lost">GPS signal lost – searching…</string>
-    <string name="core_tracking_to_start">%d m to the start point</string>
-    <string name="core_tracking_offset_left">%d m left of the line</string>
-    <string name="core_tracking_offset_right">%d m right of the line</string>
+    <string name="core_tracking_to_start">%1$d %2$s to the start point</string>
+    <string name="core_tracking_offset_left">%1$d %2$s left of the line</string>
+    <string name="core_tracking_offset_right">%1$d %2$s right of the line</string>
     <string name="core_tracking_finished">Finish reached!</string>
     <string name="core_tracking_action_pause">Pause</string>
 
@@ -21,8 +21,18 @@
         <item quantity="one">You are about %d meter left of the line. Keep right.</item>
         <item quantity="other">You are about %d meters left of the line. Keep right.</item>
     </plurals>
+    <plurals name="core_tracking_voice_off_left_feet">
+        <item quantity="one">You are about %d foot left of the line. Keep right.</item>
+        <item quantity="other">You are about %d feet left of the line. Keep right.</item>
+    </plurals>
+    <plurals name="core_tracking_voice_off_right_feet">
+        <item quantity="one">You are about %d foot right of the line. Keep left.</item>
+        <item quantity="other">You are about %d feet right of the line. Keep left.</item>
+    </plurals>
     <plurals name="core_tracking_voice_off_right">
         <item quantity="one">You are about %d meter right of the line. Keep left.</item>
         <item quantity="other">You are about %d meters right of the line. Keep left.</item>
     </plurals>
+    <string name="core_tracking_unit_meters" translatable="false">m</string>
+    <string name="core_tracking_unit_feet" translatable="false">ft</string>
 </resources>

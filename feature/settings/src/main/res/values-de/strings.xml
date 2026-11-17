@@ -12,8 +12,10 @@
     <string name="feature_settings_repeat_hint">Erinnert dich, solange du jenseits der kleinsten gewählten Grenze bist.</string>
     <string name="feature_settings_repeat_off">Aus</string>
     <string name="feature_settings_seconds">%1$d s</string>
-    <string name="feature_settings_meters">%1$d m</string>
     <string name="feature_settings_about_section">Info</string>
     <string name="feature_settings_safety_notice">Sicherheitshinweise</string>
     <string name="feature_settings_version">Crowline %1$s · Kartendaten © OpenStreetMap-Mitwirkende</string>
+    <string name="feature_settings_units_section">Einheiten</string>
+    <string name="feature_settings_units_metric">Metrisch (m, km)</string>
+    <string name="feature_settings_units_imperial">Imperial (ft, mi)</string>
 </resources>

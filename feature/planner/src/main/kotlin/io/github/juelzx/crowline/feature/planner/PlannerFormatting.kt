@@ -7,19 +7,8 @@ import io.github.juelzx.crowline.core.model.GeoPoint
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// Metric only for now; imperial follows with the settings screen.
-
 internal const val FullCircle = 360
-private const val MetersPerKilometer = 1_000.0
 private const val CompassQuarters = 4
-
-@Composable
-internal fun formatDistance(meters: Double): String =
-    if (meters < MetersPerKilometer) {
-        stringResource(R.string.feature_planner_meters, meters.roundToInt())
-    } else {
-        stringResource(R.string.feature_planner_kilometers, meters / MetersPerKilometer)
-    }
 
 /** "51.164° N 10.452° E", with localized cardinal letters. */
 @Composable

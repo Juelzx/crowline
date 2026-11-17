@@ -93,7 +93,7 @@ class MissionTrackingService : Service() {
                 }
                 .collect { live ->
                     statusHolder.update(TrackingStatus.Running(live))
-                    notifications.update(live)
+                    notifications.update(live, voiceAlerts.unitSystem)
                     voiceAlerts.onUpdate(live)
                 }
             // Completed: finished or failed. Either way the session is over.

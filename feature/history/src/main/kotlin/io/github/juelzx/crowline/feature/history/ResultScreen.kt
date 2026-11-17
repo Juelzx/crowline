@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -133,7 +134,7 @@ private fun ResultHeader(progress: MissionProgress) {
                 R.string.feature_history_result_meta,
                 formatDate(progress.mission.createdAtMillis),
                 formatDistance(length),
-                progress.track.size,
+                pluralStringResource(R.plurals.feature_history_stages, progress.track.size, progress.track.size),
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.format.formatDate
 import io.github.juelzx.crowline.core.designsystem.format.formatDistance
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
@@ -186,7 +187,10 @@ private fun CardFooter(item: MissionListItem) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(R.string.feature_history_within_25),
+                    text = stringResource(
+                        R.string.feature_history_within_25,
+                        formatShortDistance(DeviationBand.WITHIN_25.maxMeters.toDouble()),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),

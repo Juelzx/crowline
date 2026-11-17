@@ -14,10 +14,10 @@ import io.github.juelzx.crowline.core.domain.tracking.GpsQuality
 import io.github.juelzx.crowline.core.domain.tracking.LiveFix
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
+import io.github.juelzx.crowline.core.model.UnitSystem
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** Builds and updates the ongoing tracking notification. */
 @Singleton
@@ -31,40 +31,46 @@ internal class TrackingNotifications @Inject constructor(
         return builder().setContentText(context.getString(R.string.core_tracking_waiting_for_gps)).build()
     }
 
-    fun update(live: LiveTracking) {
+    fun update(live: LiveTracking, units: UnitSystem) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             return // Tracking keeps running; the user just doesn't see live values in the shade.
         }
-        manager.notify(NOTIFICATION_ID, builder().setContentText(describe(live)).build())
+        manager.notify(NOTIFICATION_ID, builder().setContentText(describe(live, units)).build())
     }
 
-    private fun describe(live: LiveTracking): String {
+    private fun describe(live: LiveTracking, units: UnitSystem): String {
         val fix = live.fix
         return when {
             live.gps.quality == GpsQuality.LOST -> context.getString(R.string.core_tracking_gps_lost)
             live.gps.isWeak -> context.getString(R.string.core_tracking_gps_weak)
             fix == null -> context.getString(R.string.core_tracking_waiting_for_gps)
-            else -> describeFix(live.phase, fix)
+            else -> describeFix(live.phase, fix, units)
         }
     }
 
-    private fun describeFix(phase: TrackingPhase, fix: LiveFix): String =
-        when (phase) {
-            TrackingPhase.APPROACHING_START ->
-                context.getString(R.string.core_tracking_to_start, fix.distanceToStartMeters.roundToInt())
+    private fun describeFix(phase: TrackingPhase, fix: LiveFix, units: UnitSystem): String {
+        val unitLabel = context.getString(
+            if (units == UnitSystem.IMPERIAL) R.string.core_tracking_unit_feet else R.string.core_tracking_unit_meters,
+        )
+        return when (phase) {
+            TrackingPhase.APPROACHING_START -> context.getString(
+                R.string.core_tracking_to_start,
+                units.shortDistance(fix.distanceToStartMeters),
+                unitLabel,
+            )
             TrackingPhase.ON_COURSE -> {
-                val meters = abs(fix.position.offsetMeters).roundToInt()
                 val side = if (fix.position.offsetMeters >= 0) {
                     R.string.core_tracking_offset_right
                 } else {
                     R.string.core_tracking_offset_left
                 }
-                context.getString(side, meters)
+                context.getString(side, units.shortDistance(abs(fix.position.offsetMeters)), unitLabel)
             }
             TrackingPhase.FINISHED -> context.getString(R.string.core_tracking_finished)
         }
+    }
 
     private fun builder(): NotificationCompat.Builder =
         NotificationCompat.Builder(context, CHANNEL_ID)

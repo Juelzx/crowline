@@ -27,6 +27,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.juelzx.crowline.core.designsystem.format.formatDistance
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.domain.tracking.TrackingConfig
 import io.github.juelzx.crowline.core.model.GeoPoint
@@ -95,7 +97,7 @@ private fun PlaceRow(place: PlaceLabelState?, start: GeoPoint, modifier: Modifie
 @Composable
 private fun LineStats(line: LineSummary, modifier: Modifier = Modifier) {
     val compass = stringArrayResource(R.array.feature_planner_compass_points)
-    val radiusMeters = TrackingConfig().finishRadiusMeters.roundToInt()
+    val radiusMeters = TrackingConfig().finishRadiusMeters
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
         StatTile(
             label = stringResource(R.string.feature_planner_length),
@@ -113,7 +115,7 @@ private fun LineStats(line: LineSummary, modifier: Modifier = Modifier) {
         )
         StatTile(
             label = stringResource(R.string.feature_planner_radius),
-            value = stringResource(R.string.feature_planner_meters, radiusMeters),
+            value = formatShortDistance(radiusMeters),
             modifier = Modifier.weight(1f),
         )
     }

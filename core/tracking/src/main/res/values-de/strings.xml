@@ -5,9 +5,9 @@
     <string name="core_tracking_waiting_for_gps">Warte auf GPS…</string>
     <string name="core_tracking_gps_weak">GPS schwach – Wertung pausiert</string>
     <string name="core_tracking_gps_lost">GPS-Signal verloren – suche…</string>
-    <string name="core_tracking_to_start">Noch %d m bis zum Startpunkt</string>
-    <string name="core_tracking_offset_left">%d m links der Linie</string>
-    <string name="core_tracking_offset_right">%d m rechts der Linie</string>
+    <string name="core_tracking_to_start">Noch %1$d %2$s bis zum Startpunkt</string>
+    <string name="core_tracking_offset_left">%1$d %2$s links der Linie</string>
+    <string name="core_tracking_offset_right">%1$d %2$s rechts der Linie</string>
     <string name="core_tracking_finished">Ziel erreicht!</string>
     <string name="core_tracking_action_pause">Pausieren</string>
 
@@ -20,6 +20,14 @@
     <plurals name="core_tracking_voice_off_left">
         <item quantity="one">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>
         <item quantity="other">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>
+    </plurals>
+    <plurals name="core_tracking_voice_off_left_feet">
+        <item quantity="one">Du bist etwa %d Fuß links der Linie. Halte dich rechts.</item>
+        <item quantity="other">Du bist etwa %d Fuß links der Linie. Halte dich rechts.</item>
+    </plurals>
+    <plurals name="core_tracking_voice_off_right_feet">
+        <item quantity="one">Du bist etwa %d Fuß rechts der Linie. Halte dich links.</item>
+        <item quantity="other">Du bist etwa %d Fuß rechts der Linie. Halte dich links.</item>
     </plurals>
     <plurals name="core_tracking_voice_off_right">
         <item quantity="one">Du bist etwa %d Meter rechts der Linie. Halte dich links.</item>

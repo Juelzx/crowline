@@ -2,6 +2,7 @@ package io.github.juelzx.crowline.core.data.repository
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertConfig
+import io.github.juelzx.crowline.core.model.UnitSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -50,6 +51,15 @@ class DataStoreSettingsRepositoryTest {
         settings.acceptSafetyNotice(1)
 
         assertEquals(1, settings.acceptedSafetyNoticeVersion.first())
+    }
+
+    @Test
+    fun `chosen unit system is stored`() = runTest {
+        val settings = repository()
+
+        settings.setUnitSystem(UnitSystem.IMPERIAL)
+
+        assertEquals(UnitSystem.IMPERIAL, settings.unitSystem.first())
     }
 
     @Test

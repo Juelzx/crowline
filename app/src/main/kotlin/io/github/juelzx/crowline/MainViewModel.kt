@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.juelzx.crowline.core.domain.repository.CurrentSafetyNoticeVersion
 import io.github.juelzx.crowline.core.domain.repository.SettingsRepository
+import io.github.juelzx.crowline.core.model.UnitSystem
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -24,4 +25,8 @@ class MainViewModel @Inject constructor(
     val needsOnboarding: StateFlow<Boolean?> = flow {
         emit(settingsRepository.acceptedSafetyNoticeVersion.first() < CurrentSafetyNoticeVersion)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
+
+    /** Live, so switching units in the settings updates every screen immediately. */
+    val unitSystem: StateFlow<UnitSystem> = settingsRepository.unitSystem
+        .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = UnitSystem.METRIC)
 }

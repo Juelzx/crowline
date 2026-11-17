@@ -21,10 +21,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
 import io.github.juelzx.crowline.core.domain.tracking.GpsQuality
 import io.github.juelzx.crowline.core.domain.tracking.GpsSignal
-import kotlin.math.roundToInt
 
 /** Three signal bars plus the accuracy, e.g. "▂▄▆ ±4 m"; struck through when the signal is lost. */
 @Composable
@@ -37,7 +37,7 @@ internal fun GpsIndicator(gps: GpsSignal, modifier: Modifier = Modifier) {
     }
     val empty = MaterialTheme.colorScheme.surfaceContainerHigh
     val slash = MaterialTheme.colorScheme.onSurfaceVariant
-    val accuracy = gps.accuracyMeters?.roundToInt()
+    val accuracy = gps.accuracyMeters?.let { formatShortDistance(it.toDouble()) }
     val description = stringResource(
         R.string.feature_mission_gps_description,
         stringResource(gps.quality.label()),
@@ -82,7 +82,8 @@ internal fun GpsWarningBanner(gps: GpsSignal, modifier: Modifier = Modifier) {
     val text = if (gps.quality == GpsQuality.LOST) {
         stringResource(R.string.feature_mission_gps_lost_banner)
     } else {
-        stringResource(R.string.feature_mission_gps_weak_banner, gps.accuracyMeters?.roundToInt() ?: 0)
+        val accuracy = formatShortDistance(gps.accuracyMeters?.toDouble() ?: 0.0)
+        stringResource(R.string.feature_mission_gps_weak_banner, accuracy)
     }
     Surface(
         shape = RoundedCornerShape(14.dp),

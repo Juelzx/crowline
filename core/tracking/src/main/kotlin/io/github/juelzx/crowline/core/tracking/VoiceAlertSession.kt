@@ -4,14 +4,15 @@ import io.github.juelzx.crowline.core.domain.repository.SettingsRepository
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertPolicy
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertState
+import io.github.juelzx.crowline.core.model.UnitSystem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Spoken alerts for one tracking session: applies the user's current alert settings (also when
- * they change mid-session) and speaks whatever the [VoiceAlertPolicy] decides.
+ * Spoken alerts for one tracking session: applies the user's current alert settings and units
+ * (also when they change mid-session) and speaks whatever the [VoiceAlertPolicy] decides.
  */
 internal class VoiceAlertSession @Inject constructor(
     private val announcer: VoiceAnnouncer,
@@ -21,13 +22,21 @@ internal class VoiceAlertSession @Inject constructor(
     private var state = VoiceAlertState()
     private var settingsJob: Job? = null
 
+    /** Units for speech; the notification reuses them so both always agree. */
+    var unitSystem: UnitSystem = UnitSystem.METRIC
+        private set
+
     /** Starts a fresh session; [scope] bounds how long settings are observed. */
     fun open(scope: CoroutineScope) {
         state = VoiceAlertState()
         announcer.open()
         if (settingsJob?.isActive != true) {
             settingsJob = scope.launch {
-                settingsRepository.voiceAlerts.collect { config -> policy = VoiceAlertPolicy(config) }
+                launch { settingsRepository.voiceAlerts.collect { config -> policy = VoiceAlertPolicy(config) } }
+                settingsRepository.unitSystem.collect { units ->
+                    unitSystem = units
+                    announcer.unitSystem = units
+                }
             }
         }
     }

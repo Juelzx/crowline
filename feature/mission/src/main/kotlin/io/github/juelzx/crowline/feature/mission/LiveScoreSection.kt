@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
 import io.github.juelzx.crowline.core.model.DeviationBand
@@ -49,6 +50,7 @@ internal fun LiveScoreSection(uiState: MissionUiState, modifier: Modifier = Modi
         stringResource(
             R.string.feature_mission_live_score_summary,
             (uiState.score.shareWithin(DeviationBand.WITHIN_25) * Percent).roundToInt(),
+            formatShortDistance(DeviationBand.WITHIN_25.maxMeters.toDouble()),
         )
     } else {
         stringResource(R.string.feature_mission_no_value)
@@ -115,7 +117,10 @@ private fun BandColumns(uiState: MissionUiState, hasScore: Boolean) {
                 )
                 Meter(fraction = share.toFloat(), color = DeviationColors.forBand(index).container, height = 6)
                 Text(
-                    text = stringResource(R.string.feature_mission_band_label, band.maxMeters),
+                    text = stringResource(
+                        R.string.feature_mission_band_label,
+                        formatShortDistance(band.maxMeters.toDouble()),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

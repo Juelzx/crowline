@@ -12,8 +12,10 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.juelzx.crowline.core.domain.tracking.LineSide
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlert
+import io.github.juelzx.crowline.core.model.UnitSystem
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 /**
  * Speaks [VoiceAlert]s with the platform text-to-speech engine, in the app's language.
@@ -33,6 +35,9 @@ internal class VoiceAnnouncer @Inject constructor(
     private val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
         .setAudioAttributes(audioAttributes)
         .build()
+
+    /** Units the deviation is spoken in; kept current by [VoiceAlertSession]. */
+    var unitSystem: UnitSystem = UnitSystem.METRIC
 
     private var engine: TextToSpeech? = null
     private var isReady = false
@@ -126,19 +131,29 @@ internal class VoiceAnnouncer @Inject constructor(
             VoiceAlert.BackOnLine -> resources.getString(R.string.core_tracking_voice_back_on_line)
             VoiceAlert.GpsWeak -> resources.getString(R.string.core_tracking_voice_gps_weak)
             VoiceAlert.GpsRecovered -> resources.getString(R.string.core_tracking_voice_gps_recovered)
-            is VoiceAlert.OffLine -> resources.getQuantityString(
-                when (alert.side) {
-                    LineSide.LEFT -> R.plurals.core_tracking_voice_off_left
-                    LineSide.RIGHT -> R.plurals.core_tracking_voice_off_right
-                },
-                alert.meters,
-                alert.meters,
-            )
+            is VoiceAlert.OffLine -> {
+                val imperial = unitSystem == UnitSystem.IMPERIAL
+                // Feet are rounded to tens, matching the 5 m steps of the metric announcement.
+                val amount = if (imperial) {
+                    (UnitSystem.IMPERIAL.shortDistance(alert.meters.toDouble()) / FEET_STEP.toDouble())
+                        .roundToInt() * FEET_STEP
+                } else {
+                    alert.meters
+                }
+                val plural = when {
+                    alert.side == LineSide.LEFT && imperial -> R.plurals.core_tracking_voice_off_left_feet
+                    alert.side == LineSide.LEFT -> R.plurals.core_tracking_voice_off_left
+                    imperial -> R.plurals.core_tracking_voice_off_right_feet
+                    else -> R.plurals.core_tracking_voice_off_right
+                }
+                resources.getQuantityString(plural, amount, amount)
+            }
         }
     }
 
     private companion object {
         const val TAG = "VoiceAnnouncer"
         const val UTTERANCE_ID = "crowline-alert"
+        const val FEET_STEP = 10
     }
 }

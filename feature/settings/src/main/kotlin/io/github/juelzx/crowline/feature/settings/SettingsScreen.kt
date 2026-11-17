@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 
@@ -83,7 +84,10 @@ internal fun SettingsScreen(
         }
         // Stored values arrive a moment after the screen opens; fade them in instead of popping.
         AnimatedVisibility(visible = !uiState.isLoading, enter = fadeIn(tween(ContentFadeMillis))) {
-            VoiceAlertSection(uiState, onAction)
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                UnitsSection(uiState.unitSystem) { onAction(SettingsAction.SetUnitSystem(it)) }
+                VoiceAlertSection(uiState, onAction)
+            }
         }
         AboutSection(onOpenSafetyNotice = onOpenSafetyNotice)
     }
@@ -127,7 +131,7 @@ private fun VoiceAlertSection(uiState: SettingsUiState, onAction: (SettingsActio
                     selected = meters in uiState.thresholdsMeters,
                     onClick = { onAction(SettingsAction.ToggleThreshold(meters)) },
                     enabled = uiState.voiceEnabled,
-                    label = { Text(stringResource(R.string.feature_settings_meters, meters)) },
+                    label = { Text(formatShortDistance(meters.toDouble())) },
                 )
             }
         }

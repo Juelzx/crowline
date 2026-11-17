@@ -30,6 +30,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.juelzx.crowline.core.designsystem.format.formatDistance
+import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
@@ -99,11 +101,17 @@ private fun StatusLine(uiState: MissionUiState) {
         }
         else -> {
             val index = bandIndexOf(fix.position.offsetMeters)
-            val band = DeviationColors.forBand(index)
-            val text = DeviationBand.entries.getOrNull(index)
-                ?.let { stringResource(R.string.feature_mission_pill_band, it.maxMeters) }
-                ?: stringResource(R.string.feature_mission_pill_outside, DeviationBand.entries.last().maxMeters)
-            text to (band.container to band.content)
+            val colors = DeviationColors.forBand(index)
+            val withinBand = DeviationBand.entries.getOrNull(index)
+            val text = if (withinBand != null) {
+                stringResource(R.string.feature_mission_pill_band, formatShortDistance(withinBand.maxMeters.toDouble()))
+            } else {
+                stringResource(
+                    R.string.feature_mission_pill_outside,
+                    formatShortDistance(DeviationBand.entries.last().maxMeters.toDouble()),
+                )
+            }
+            text to (colors.container to colors.content)
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

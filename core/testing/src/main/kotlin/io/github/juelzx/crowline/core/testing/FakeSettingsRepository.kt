@@ -2,6 +2,7 @@ package io.github.juelzx.crowline.core.testing
 
 import io.github.juelzx.crowline.core.domain.repository.SettingsRepository
 import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertConfig
+import io.github.juelzx.crowline.core.model.UnitSystem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -22,6 +23,14 @@ class FakeSettingsRepository(initial: VoiceAlertConfig = VoiceAlertConfig()) : S
 
     override suspend fun setVoiceAlertRepeatSeconds(seconds: Int) {
         state.value = state.value.copy(repeatIntervalMillis = seconds * MILLIS_PER_SECOND)
+    }
+
+    private val units = MutableStateFlow(UnitSystem.METRIC)
+
+    override val unitSystem: StateFlow<UnitSystem> = units
+
+    override suspend fun setUnitSystem(unitSystem: UnitSystem) {
+        units.value = unitSystem
     }
 
     private val safetyNotice = MutableStateFlow(0)
