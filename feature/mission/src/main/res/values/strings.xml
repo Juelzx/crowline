@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_mission_not_found">Mission not found</string>
-    <string name="feature_mission_untitled">Straight line</string>
     <string name="feature_mission_back">Back</string>
     <string name="feature_mission_center_on_me">Center on my position</string>
 

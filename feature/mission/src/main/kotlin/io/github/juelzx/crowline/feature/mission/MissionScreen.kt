@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -246,10 +247,13 @@ private fun MissionContent(
     }
 }
 
+/**
+ * Back button plus, only for lines the user named, a small dark name tag. Deliberately not a wide
+ * white bar with a place name: that reads like a navigation search field, and this challenge is
+ * about ignoring streets.
+ */
 @Composable
 private fun MissionTopBar(route: Route, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    val title = route.name.ifBlank { route.placeLabel ?: stringResource(R.string.feature_mission_untitled) }
-    val subtitle = route.placeLabel?.takeIf { route.name.isNotBlank() }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -263,20 +267,28 @@ private fun MissionTopBar(route: Route, onBack: () -> Unit, modifier: Modifier =
                 )
             }
         }
-        Surface(shape = RoundedCornerShape(14.dp), shadowElevation = 4.dp, modifier = Modifier.weight(1f)) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                subtitle?.let {
+        if (route.name.isNotBlank()) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shadowElevation = 4.dp,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(CrowlineIcons.Line),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = route.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

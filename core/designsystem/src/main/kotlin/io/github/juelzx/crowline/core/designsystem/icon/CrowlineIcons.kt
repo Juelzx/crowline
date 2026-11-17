@@ -14,6 +14,8 @@ object CrowlineIcons {
 
     @DrawableRes val History: Int = R.drawable.crowline_ic_history
 
+    @DrawableRes val Line: Int = R.drawable.crowline_ic_line
+
     @DrawableRes val MyLocation: Int = R.drawable.crowline_ic_my_location
 
     @DrawableRes val Pause: Int = R.drawable.crowline_ic_pause
