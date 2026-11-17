@@ -82,16 +82,20 @@ internal fun MissionRoute(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        permissionDenied = result[Manifest.permission.ACCESS_FINE_LOCATION] != true
+    ) {
+        // A declined notification permission must not block the walk; only location does.
+        permissionDenied = !context.hasFineLocation()
         if (!permissionDenied) viewModel.onAction(MissionAction.Start)
     }
 
+    // Location is usually granted already in the planner, so ask for whatever is still missing
+    // (typically notifications) instead of skipping the request once location is there.
     val startTracking = {
-        if (context.hasFineLocation()) {
+        val missing = context.missingTrackingPermissions()
+        if (missing.isEmpty()) {
             viewModel.onAction(MissionAction.Start)
         } else {
-            permissionLauncher.launch(trackingPermissions())
+            permissionLauncher.launch(missing)
         }
     }
 
@@ -336,6 +340,14 @@ private fun trackingPermissions(): Array<String> = buildList {
     add(Manifest.permission.ACCESS_COARSE_LOCATION)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
 }.toTypedArray()
+
+/**
+ * Permissions of [trackingPermissions] not granted yet. Android stops showing the dialog after a
+ * permission was declined twice, so asking on every start does not nag.
+ */
+private fun Context.missingTrackingPermissions(): Array<String> = trackingPermissions()
+    .filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+    .toTypedArray()
 
 /** Space the top bar covers on the map, so the line is never fitted underneath it. */
 private val TopBarHeight = 76.dp
