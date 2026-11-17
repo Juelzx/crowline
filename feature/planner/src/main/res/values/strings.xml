@@ -5,6 +5,8 @@
     <string name="feature_planner_locate_me">My location</string>
     <string name="feature_planner_location_off">Location is turned off.</string>
     <string name="feature_planner_turn_on">Turn on</string>
+    <string name="feature_planner_mission_running">A mission is being tracked.</string>
+    <string name="feature_planner_open_mission">Open</string>
     <string name="feature_planner_open_settings">Settings</string>
     <string name="feature_planner_hint_start">Tap the map to set start A</string>
     <string name="feature_planner_hint_end">Now tap finish B</string>

@@ -38,7 +38,10 @@ class MainActivity : ComponentActivity() {
                                 .fillMaxSize()
                                 .background(MaterialTheme.colorScheme.background),
                         )
-                        else -> CrowlineApp(startWithOnboarding = startWithOnboarding)
+                        else -> CrowlineApp(
+                            startWithOnboarding = startWithOnboarding,
+                            runningMissionId = viewModel.runningMissionId,
+                        )
                     }
                 }
             }

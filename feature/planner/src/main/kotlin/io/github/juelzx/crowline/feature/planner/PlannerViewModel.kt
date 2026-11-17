@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
+import io.github.juelzx.crowline.core.domain.tracking.TrackingController
+import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -77,6 +80,7 @@ class PlannerViewModel @Inject constructor(
     locationSettings: LocationSettings,
     private val resolvePlaceLabel: ResolvePlaceLabelUseCase,
     private val createLineMission: CreateLineMissionUseCase,
+    trackingController: TrackingController,
 ) : ViewModel() {
 
     private var cameraRequests = 0L
@@ -90,6 +94,11 @@ class PlannerViewModel @Inject constructor(
     /** System location switch; when off, the planner offers a shortcut to turn it on. */
     val locationEnabled: StateFlow<Boolean> = locationSettings.isLocationEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = true)
+
+    /** Mission the tracking service is walking right now; the planner offers a way back to it. */
+    val runningMissionId: StateFlow<Long?> = trackingController.status
+        .map { status -> (status as? TrackingStatus.Running)?.live?.missionId }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialValue = null)
 
     fun onAction(action: PlannerAction) {
         when (action) {

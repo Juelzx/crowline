@@ -11,8 +11,11 @@ import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeReverseGeocoder
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
+import io.github.juelzx.crowline.core.testing.FakeTrackingController
 import io.github.juelzx.crowline.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -32,6 +35,7 @@ class PlannerViewModelTest {
     private val geocoder = FakeReverseGeocoder(mapOf(a to "Stadtpark", b to "Alte Brücke"))
     private val routes = FakeRouteRepository()
     private val missions = FakeMissionRepository()
+    private val tracking = FakeTrackingController()
 
     // Lazy: the ViewModel scope must be created after the rule has replaced Dispatchers.Main.
     private val viewModel by lazy {
@@ -40,6 +44,7 @@ class PlannerViewModelTest {
             locationSettings = FakeLocationSettings(),
             resolvePlaceLabel = ResolvePlaceLabelUseCase(geocoder),
             createLineMission = CreateLineMissionUseCase(routes, missions),
+            trackingController = tracking,
         )
     }
 
@@ -164,5 +169,17 @@ class PlannerViewModelTest {
 
         assertEquals(initialFocus, state.cameraFocus)
         assertNull(state.userLocation)
+    }
+
+    @Test
+    fun `exposes the mission the tracking service is walking`() = runTest(mainDispatcherRule.dispatcher) {
+        backgroundScope.launch { viewModel.runningMissionId.collect {} }
+        assertNull(viewModel.runningMissionId.value)
+
+        tracking.start(missionId = 7)
+        assertEquals(7L, viewModel.runningMissionId.value)
+
+        tracking.pause()
+        assertNull(viewModel.runningMissionId.value)
     }
 }

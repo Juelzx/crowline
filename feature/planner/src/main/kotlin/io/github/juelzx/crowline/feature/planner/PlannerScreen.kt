@@ -43,6 +43,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.component.ActionBanner
+import io.github.juelzx.crowline.core.designsystem.component.BannerTone
 import io.github.juelzx.crowline.core.designsystem.component.SystemSettings
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
@@ -63,6 +64,7 @@ internal fun PlannerRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val locationEnabled by viewModel.locationEnabled.collectAsStateWithLifecycle()
+    val runningMissionId by viewModel.runningMissionId.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -101,6 +103,8 @@ internal fun PlannerRoute(
         onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
         locationEnabled = locationEnabled,
+        runningMissionId = runningMissionId,
+        onOpenMission = onMissionCreated,
     )
 }
 
@@ -113,6 +117,8 @@ internal fun PlannerScreen(
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit = {},
     locationEnabled: Boolean = true,
+    runningMissionId: Long? = null,
+    onOpenMission: (missionId: Long) -> Unit = {},
 ) {
     val density = LocalDensity.current
     var sheetHeight by remember { mutableStateOf(0.dp) }
@@ -137,15 +143,11 @@ internal fun PlannerScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             PlannerTopBar(onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings)
-            if (!locationEnabled) {
-                val context = LocalContext.current
-                ActionBanner(
-                    text = stringResource(R.string.feature_planner_location_off),
-                    actionLabel = stringResource(R.string.feature_planner_turn_on),
-                    onAction = { SystemSettings.openLocation(context) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            PlannerBanners(
+                locationEnabled = locationEnabled,
+                runningMissionId = runningMissionId,
+                onOpenMission = onOpenMission,
+            )
             when (uiState.step) {
                 PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
                 PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))
@@ -175,6 +177,29 @@ internal fun PlannerScreen(
                     .onSizeChanged { size -> sheetHeight = with(density) { size.height.toDp() } },
             )
         }
+    }
+}
+
+/** Location-off warning and, while tracking runs, a way back to that mission. */
+@Composable
+private fun PlannerBanners(locationEnabled: Boolean, runningMissionId: Long?, onOpenMission: (Long) -> Unit) {
+    if (runningMissionId != null) {
+        ActionBanner(
+            text = stringResource(R.string.feature_planner_mission_running),
+            actionLabel = stringResource(R.string.feature_planner_open_mission),
+            onAction = { onOpenMission(runningMissionId) },
+            tone = BannerTone.Info,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    if (!locationEnabled) {
+        val context = LocalContext.current
+        ActionBanner(
+            text = stringResource(R.string.feature_planner_location_off),
+            actionLabel = stringResource(R.string.feature_planner_turn_on),
+            onAction = { SystemSettings.openLocation(context) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

@@ -33,10 +33,19 @@ import io.github.juelzx.crowline.feature.planner.navigation.plannerEntry
 import io.github.juelzx.crowline.feature.settings.navigation.SettingsNavKey
 import io.github.juelzx.crowline.feature.settings.navigation.settingsEntry
 
-/** Root composable: owns the Navigation 3 back stack and wires feature entries together. */
+/**
+ * Root composable: owns the Navigation 3 back stack and wires feature entries together.
+ * With a [runningMissionId] (tracking survived the closed app) it opens on that mission, with
+ * the planner below it so back still works as usual.
+ */
 @Composable
-fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(if (startWithOnboarding) OnboardingNavKey else PlannerNavKey)
+fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier, runningMissionId: Long? = null) {
+    // The branch is fixed for the lifetime of the activity; a restored stack ignores these keys.
+    val backStack = when {
+        startWithOnboarding -> rememberNavBackStack(OnboardingNavKey)
+        runningMissionId != null -> rememberNavBackStack(PlannerNavKey, MissionNavKey(runningMissionId))
+        else -> rememberNavBackStack(PlannerNavKey)
+    }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         NavDisplay(
