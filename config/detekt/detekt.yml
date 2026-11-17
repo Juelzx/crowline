@@ -10,7 +10,8 @@ naming:
 
 complexity:
   LongParameterList:
-    ignoreAnnotated: ['Composable']
+    # DI constructors are wired by Hilt, never called by hand.
+    ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject']
   LongMethod:
     ignoreAnnotated: ['Composable']
 

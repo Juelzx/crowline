@@ -13,6 +13,7 @@ import io.github.juelzx.crowline.core.domain.location.WalkSimulator
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
+import io.github.juelzx.crowline.core.domain.usecase.AbortMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ObserveMissionProgressUseCase
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.Mission
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class MissionUiState(
     val isLoading: Boolean = true,
@@ -74,6 +76,7 @@ class MissionViewModel @AssistedInject constructor(
     private val walkSimulator: WalkSimulator,
     headingSensor: HeadingSensor,
     locationSettings: LocationSettings,
+    private val abortMission: AbortMissionUseCase,
 ) : ViewModel() {
 
     /** Phone heading for the compass; the sensor only runs while the screen collects it. */
@@ -114,7 +117,7 @@ class MissionViewModel @AssistedInject constructor(
             }
             MissionAction.Abort -> {
                 walkSimulator.stop()
-                trackingController.abort()
+                viewModelScope.launch { abortMission(missionId) }
             }
             MissionAction.SimulateWalk -> uiState.value.route?.let { walkSimulator.start(it.start, it.end) }
             MissionAction.StopSimulation -> walkSimulator.stop()
