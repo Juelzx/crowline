@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.juelzx.crowline.core.designsystem.theme.CrowlineFonts
 import io.github.juelzx.crowline.core.designsystem.format.formatDuration
 import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.theme.DeviationColors
@@ -67,6 +68,7 @@ internal fun ScoreCard(progress: MissionProgress) {
                         stringResource(R.string.feature_history_no_value)
                     },
                     fontSize = 52.sp,
+                    fontFamily = CrowlineFonts.Display,
                     lineHeight = 52.sp,
                     fontWeight = FontWeight.SemiBold,
                 )

@@ -36,3 +36,8 @@ Rules:
 ./gradlew testDebugUnitTest :core:model:test :core:domain:test   # unit tests
 ./gradlew detekt lintDebug     # static analysis
 ```
+
+## Third-party assets
+
+- Fonts: [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [Inter](https://github.com/rsms/inter), bundled as variable fonts under the SIL Open Font License 1.1 (see `core/designsystem/fonts-licenses/`).
+- Map data © OpenStreetMap contributors, tiles by [OpenFreeMap](https://openfreemap.org).

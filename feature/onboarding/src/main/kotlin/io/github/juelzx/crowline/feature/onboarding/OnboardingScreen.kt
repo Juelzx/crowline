@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.juelzx.crowline.core.designsystem.theme.CrowlineFonts
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 
@@ -109,6 +110,7 @@ private fun Header(isFirstRun: Boolean) {
             Text(
                 text = stringResource(R.string.feature_onboarding_headline),
                 fontSize = 38.sp,
+                fontFamily = CrowlineFonts.Display,
                 lineHeight = 40.sp,
                 fontWeight = FontWeight.Bold,
             )

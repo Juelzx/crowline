@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.juelzx.crowline.core.designsystem.theme.CrowlineFonts
 import io.github.juelzx.crowline.core.designsystem.format.formatDistance
 import io.github.juelzx.crowline.core.designsystem.format.formatShortDistance
 import io.github.juelzx.crowline.core.designsystem.format.shortDistanceParts
@@ -98,12 +99,14 @@ private fun NumberReadout(meters: Double, title: String, hint: String?, header: 
             Text(
                 text = distance.value,
                 fontSize = NumberSize,
+                fontFamily = CrowlineFonts.Display,
                 lineHeight = NumberSize,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = distance.unit,
                 fontSize = UnitSize,
+                fontFamily = CrowlineFonts.Display,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 3.dp, bottom = 6.dp),
             )
