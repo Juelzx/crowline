@@ -13,6 +13,8 @@ data class VoiceAlertConfig(
     val repeatIntervalMillis: Long = 30_000,
     /** Coming back inside a threshold needs this extra margin, so GPS jitter at a border stays quiet. */
     val hysteresisMeters: Double = 5.0,
+    /** Spoken distances are rounded to this step ("about 45 m"); GPS is not more precise anyway. */
+    val announceStepMeters: Int = 5,
 )
 
 enum class LineSide { LEFT, RIGHT }
@@ -26,6 +28,7 @@ sealed interface VoiceAlert {
     /** Back inside the first threshold after having been outside. */
     data object BackOnLine : VoiceAlert
 
+    /** [meters] is already rounded for speaking; [side] is where the walker is, not where to go. */
     data class OffLine(val meters: Int, val side: LineSide) : VoiceAlert
 }
 
@@ -98,7 +101,7 @@ class VoiceAlertPolicy(private val config: VoiceAlertConfig = VoiceAlertConfig()
     }
 
     private fun offLine(offsetMeters: Double) = VoiceAlert.OffLine(
-        meters = abs(offsetMeters).roundToInt(),
+        meters = (abs(offsetMeters) / config.announceStepMeters).roundToInt() * config.announceStepMeters,
         side = if (offsetMeters >= 0) LineSide.RIGHT else LineSide.LEFT,
     )
 }

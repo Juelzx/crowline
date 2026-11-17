@@ -10,15 +10,15 @@
     <string name="core_tracking_action_pause">Pausieren</string>
 
     <!-- Sprachansagen (Text-to-Speech) -->
-    <string name="core_tracking_voice_start">Start erreicht. Die Wertung läuft.</string>
-    <string name="core_tracking_voice_finish">Ziel erreicht!</string>
-    <string name="core_tracking_voice_back_on_line">Wieder auf der Linie.</string>
+    <string name="core_tracking_voice_start">Start erreicht. Ab jetzt zählt die Wertung.</string>
+    <string name="core_tracking_voice_finish">Ziel erreicht! Gut gemacht.</string>
+    <string name="core_tracking_voice_back_on_line">Du bist wieder auf der Linie.</string>
     <plurals name="core_tracking_voice_off_left">
-        <item quantity="one">%d Meter links</item>
-        <item quantity="other">%d Meter links</item>
+        <item quantity="one">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>
+        <item quantity="other">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>
     </plurals>
     <plurals name="core_tracking_voice_off_right">
-        <item quantity="one">%d Meter rechts</item>
-        <item quantity="other">%d Meter rechts</item>
+        <item quantity="one">Du bist etwa %d Meter rechts der Linie. Halte dich links.</item>
+        <item quantity="other">Du bist etwa %d Meter rechts der Linie. Halte dich links.</item>
     </plurals>
 </resources>

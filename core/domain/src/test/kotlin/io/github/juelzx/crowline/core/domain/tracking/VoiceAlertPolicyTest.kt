@@ -60,7 +60,7 @@ class VoiceAlertPolicyTest {
         assertEquals(
             listOf(
                 null,
-                VoiceAlert.OffLine(26, LineSide.RIGHT),
+                VoiceAlert.OffLine(25, LineSide.RIGHT),
                 null,
                 VoiceAlert.OffLine(55, LineSide.LEFT),
             ),
@@ -78,7 +78,7 @@ class VoiceAlertPolicyTest {
             live(offset = 21.0, atSeconds = 4),
         )
 
-        assertEquals(listOf(VoiceAlert.OffLine(26, LineSide.RIGHT), null, null, null), alerts)
+        assertEquals(listOf(VoiceAlert.OffLine(25, LineSide.RIGHT), null, null, null), alerts)
     }
 
     @Test
@@ -98,7 +98,7 @@ class VoiceAlertPolicyTest {
         )
 
         assertEquals(
-            listOf(VoiceAlert.OffLine(40, LineSide.RIGHT), null, VoiceAlert.OffLine(43, LineSide.RIGHT)),
+            listOf(VoiceAlert.OffLine(40, LineSide.RIGHT), null, VoiceAlert.OffLine(45, LineSide.RIGHT)),
             alerts,
         )
     }
