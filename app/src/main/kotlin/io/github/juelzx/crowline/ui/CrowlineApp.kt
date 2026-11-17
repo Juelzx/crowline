@@ -1,5 +1,12 @@
 package io.github.juelzx.crowline.ui
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -33,6 +40,8 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
             modifier = Modifier.padding(innerPadding),
+            transitionSpec = { forwardTransition() },
+            popTransitionSpec = { backTransition() },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
@@ -65,6 +74,26 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
         )
     }
 }
+
+// One consistent motion: new screens slide in from the right, the old one drifts back a little.
+private const val TransitionMillis = 300
+private const val ParallaxDivisor = 4
+
+private fun forwardTransition(): ContentTransform =
+    (slideInHorizontally(tween(TransitionMillis)) { width -> width } + fadeIn(tween(TransitionMillis)))
+        .togetherWith(
+            slideOutHorizontally(tween(TransitionMillis)) { width -> -width / ParallaxDivisor } +
+                fadeOut(tween(TransitionMillis)),
+        )
+
+private fun backTransition(): ContentTransform =
+    (
+        slideInHorizontally(tween(TransitionMillis)) { width -> -width / ParallaxDivisor } +
+            fadeIn(tween(TransitionMillis))
+        )
+        .togetherWith(
+            slideOutHorizontally(tween(TransitionMillis)) { width -> width } + fadeOut(tween(TransitionMillis)),
+        )
 
 private fun NavBackStack<NavKey>.replaceTop(key: NavKey) {
     removeLastOrNull()

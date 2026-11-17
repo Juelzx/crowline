@@ -32,6 +32,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 
@@ -68,10 +69,14 @@ fun CrowlineMap(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember {
         MapLibre.getInstance(context)
-        MapView(context).apply { onCreate(null) }
+        // TextureView instead of the default SurfaceView: it is part of the normal view hierarchy,
+        // so the map slides and fades with Compose screen transitions instead of flickering.
+        val options = MapLibreMapOptions.createFromAttributes(context).textureMode(true)
+        MapView(context, options).apply { onCreate(null) }
     }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
+    var cameraPlaced by remember { mutableStateOf(false) }
     val currentOnMapClick by rememberUpdatedState(onMapClick)
 
     MapLifecycle(mapView, lifecycle)
@@ -121,7 +126,16 @@ fun CrowlineMap(
                 bottom = currentPadding.calculateBottomPadding().roundToPx(),
             )
         }
-        map?.animateCamera(focus.toCameraUpdate(insets, with(density) { BoundsPadding.roundToPx() }))
+        val loadedMap = map ?: return@LaunchedEffect
+        val update = focus.toCameraUpdate(insets, with(density) { BoundsPadding.roundToPx() })
+        // The first position after (re)creating the map jumps, so returning to a screen doesn't
+        // replay a zoom from the default camera; later requests animate.
+        if (cameraPlaced) {
+            loadedMap.animateCamera(update)
+        } else {
+            loadedMap.moveCamera(update)
+            cameraPlaced = true
+        }
     }
 
     LaunchedEffect(map, contentPadding, density, layoutDirection) {

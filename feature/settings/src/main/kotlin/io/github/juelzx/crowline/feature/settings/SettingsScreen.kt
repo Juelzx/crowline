@@ -1,5 +1,8 @@
 package io.github.juelzx.crowline.feature.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -71,7 +74,10 @@ internal fun SettingsScreen(
                 fontWeight = FontWeight.Bold,
             )
         }
-        if (!uiState.isLoading) VoiceAlertSection(uiState, onAction)
+        // Stored values arrive a moment after the screen opens; fade them in instead of popping.
+        AnimatedVisibility(visible = !uiState.isLoading, enter = fadeIn(tween(ContentFadeMillis))) {
+            VoiceAlertSection(uiState, onAction)
+        }
     }
 }
 
@@ -169,6 +175,8 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
         }
     }
 }
+
+private const val ContentFadeMillis = 150
 
 @Preview(showBackground = true)
 @Composable
