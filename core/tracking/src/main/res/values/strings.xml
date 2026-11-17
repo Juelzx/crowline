@@ -8,4 +8,17 @@
     <string name="core_tracking_offset_right">%d m right of the line</string>
     <string name="core_tracking_finished">Finish reached!</string>
     <string name="core_tracking_action_pause">Pause</string>
+
+    <!-- Spoken alerts (text-to-speech) -->
+    <string name="core_tracking_voice_start">Start reached. Scoring is on.</string>
+    <string name="core_tracking_voice_finish">Finish reached!</string>
+    <string name="core_tracking_voice_back_on_line">Back on the line.</string>
+    <plurals name="core_tracking_voice_off_left">
+        <item quantity="one">%d meter left</item>
+        <item quantity="other">%d meters left</item>
+    </plurals>
+    <plurals name="core_tracking_voice_off_right">
+        <item quantity="one">%d meter right</item>
+        <item quantity="other">%d meters right</item>
+    </plurals>
 </resources>
