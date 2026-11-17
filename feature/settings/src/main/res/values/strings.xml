@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_title">Settings</string>
+    <string name="feature_settings_back">Back</string>
+    <string name="feature_settings_voice_section">Voice alerts</string>
+    <string name="feature_settings_voice_enabled">Announce while walking</string>
+    <string name="feature_settings_voice_enabled_hint">Also with the screen locked</string>
+    <string name="feature_settings_thresholds">Warn when off the line by</string>
+    <string name="feature_settings_thresholds_hint">You hear an alert each time you cross a selected distance.</string>
+    <string name="feature_settings_thresholds_none">Nothing selected: only start and finish are announced.</string>
+    <string name="feature_settings_repeat">Repeat while outside</string>
+    <string name="feature_settings_repeat_hint">Reminds you as long as you stay beyond the smallest selected distance.</string>
+    <string name="feature_settings_repeat_off">Off</string>
+    <string name="feature_settings_seconds">%1$d s</string>
+    <string name="feature_settings_meters">%1$d m</string>
+</resources>

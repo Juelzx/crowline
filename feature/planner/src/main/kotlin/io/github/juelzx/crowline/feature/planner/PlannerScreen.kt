@@ -55,6 +55,7 @@ private val LocationPermissions = arrayOf(
 @Composable
 internal fun PlannerRoute(
     onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
     onMissionCreated: (missionId: Long) -> Unit,
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
@@ -95,6 +96,7 @@ internal fun PlannerRoute(
         onAction = viewModel::onAction,
         onLocateMe = locateMe,
         onOpenHistory = onOpenHistory,
+        onOpenSettings = onOpenSettings,
     )
 }
 
@@ -105,6 +107,7 @@ internal fun PlannerScreen(
     onLocateMe: () -> Unit,
     onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {},
 ) {
     val density = LocalDensity.current
     var sheetHeight by remember { mutableStateOf(0.dp) }
@@ -128,7 +131,7 @@ internal fun PlannerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PlannerTopBar(onOpenHistory = onOpenHistory)
+            PlannerTopBar(onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings)
             when (uiState.step) {
                 PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
                 PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))
@@ -162,7 +165,7 @@ internal fun PlannerScreen(
 }
 
 @Composable
-private fun PlannerTopBar(onOpenHistory: () -> Unit, modifier: Modifier = Modifier) {
+private fun PlannerTopBar(onOpenHistory: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(18.dp),
         shadowElevation = 6.dp,
@@ -188,6 +191,12 @@ private fun PlannerTopBar(onOpenHistory: () -> Unit, modifier: Modifier = Modifi
                 Icon(
                     painter = painterResource(CrowlineIcons.History),
                     contentDescription = stringResource(R.string.feature_planner_open_history),
+                )
+            }
+            IconButton(onClick = onOpenSettings) {
+                Icon(
+                    painter = painterResource(CrowlineIcons.Settings),
+                    contentDescription = stringResource(R.string.feature_planner_open_settings),
                 )
             }
         }

@@ -31,6 +31,7 @@ dependencies {
     implementation(projects.feature.planner)
     implementation(projects.feature.mission)
     implementation(projects.feature.history)
+    implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

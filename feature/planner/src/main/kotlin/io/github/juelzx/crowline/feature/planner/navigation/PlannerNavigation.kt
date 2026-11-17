@@ -10,9 +10,14 @@ data object PlannerNavKey : NavKey
 
 fun EntryProviderScope<NavKey>.plannerEntry(
     onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
     onMissionCreated: (missionId: Long) -> Unit,
 ) {
     entry<PlannerNavKey> {
-        PlannerRoute(onOpenHistory = onOpenHistory, onMissionCreated = onMissionCreated)
+        PlannerRoute(
+            onOpenHistory = onOpenHistory,
+            onOpenSettings = onOpenSettings,
+            onMissionCreated = onMissionCreated,
+        )
     }
 }

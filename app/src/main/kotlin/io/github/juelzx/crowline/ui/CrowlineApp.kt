@@ -16,6 +16,8 @@ import io.github.juelzx.crowline.feature.mission.navigation.MissionNavKey
 import io.github.juelzx.crowline.feature.mission.navigation.missionEntry
 import io.github.juelzx.crowline.feature.planner.navigation.PlannerNavKey
 import io.github.juelzx.crowline.feature.planner.navigation.plannerEntry
+import io.github.juelzx.crowline.feature.settings.navigation.SettingsNavKey
+import io.github.juelzx.crowline.feature.settings.navigation.settingsEntry
 
 /** Root composable: owns the Navigation 3 back stack and wires feature entries together. */
 @Composable
@@ -34,10 +36,12 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
             entryProvider = entryProvider {
                 plannerEntry(
                     onOpenHistory = { backStack.add(HistoryNavKey) },
+                    onOpenSettings = { backStack.add(SettingsNavKey) },
                     onMissionCreated = { missionId -> backStack.add(MissionNavKey(missionId)) },
                 )
                 missionEntry(onBack = { backStack.removeLastOrNull() })
                 historyEntry()
+                settingsEntry(onBack = { backStack.removeLastOrNull() })
             },
         )
     }

@@ -19,4 +19,6 @@ object CrowlineIcons {
     @DrawableRes val Place: Int = R.drawable.crowline_ic_place
 
     @DrawableRes val Play: Int = R.drawable.crowline_ic_play
+
+    @DrawableRes val Settings: Int = R.drawable.crowline_ic_settings
 }

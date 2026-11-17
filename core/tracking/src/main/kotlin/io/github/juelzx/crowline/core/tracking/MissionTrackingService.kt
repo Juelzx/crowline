@@ -15,8 +15,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.github.juelzx.crowline.core.domain.repository.MissionRepository
 import io.github.juelzx.crowline.core.domain.tracking.RunMissionTrackingUseCase
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
-import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertPolicy
-import io.github.juelzx.crowline.core.domain.tracking.VoiceAlertState
 import io.github.juelzx.crowline.core.model.MissionStatus
 import io.github.juelzx.crowline.core.tracking.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
@@ -53,9 +51,8 @@ class MissionTrackingService : Service() {
     @ApplicationScope
     internal lateinit var applicationScope: CoroutineScope
 
-    @Inject internal lateinit var voiceAnnouncer: VoiceAnnouncer
+    @Inject internal lateinit var voiceAlerts: VoiceAlertSession
 
-    private val voiceAlertPolicy = VoiceAlertPolicy()
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var trackingJob: Job? = null
     private var currentMissionId: Long? = null
@@ -87,9 +84,8 @@ class MissionTrackingService : Service() {
         trackingJob?.cancel()
         currentMissionId = missionId
 
-        voiceAnnouncer.open()
+        voiceAlerts.open(serviceScope)
         trackingJob = serviceScope.launch {
-            var alertState = VoiceAlertState()
             runMissionTracking(missionId)
                 .catch { error ->
                     Log.e(TAG, "Tracking of mission $missionId failed", error)
@@ -98,9 +94,7 @@ class MissionTrackingService : Service() {
                 .collect { live ->
                     statusHolder.update(TrackingStatus.Running(live))
                     notifications.update(live)
-                    val (nextAlertState, alert) = voiceAlertPolicy.next(alertState, live)
-                    alertState = nextAlertState
-                    alert?.let(voiceAnnouncer::announce)
+                    voiceAlerts.onUpdate(live)
                 }
             // Completed: finished or failed. Either way the session is over.
             if (currentMissionId == missionId) shutDown()
@@ -122,7 +116,7 @@ class MissionTrackingService : Service() {
         currentMissionId = null
         trackingJob = null
         statusHolder.update(TrackingStatus.Idle)
-        voiceAnnouncer.release()
+        voiceAlerts.close()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -131,7 +125,7 @@ class MissionTrackingService : Service() {
         // Killed without a pause/abort command (e.g. by the system): keep the mission resumable.
         currentMissionId?.let { writeStatus(it, MissionStatus.PAUSED) }
         statusHolder.update(TrackingStatus.Idle)
-        voiceAnnouncer.release()
+        voiceAlerts.close()
         serviceScope.cancel()
         super.onDestroy()
     }

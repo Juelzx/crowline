@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_title">Einstellungen</string>
+    <string name="feature_settings_back">Zurück</string>
+    <string name="feature_settings_voice_section">Sprachansagen</string>
+    <string name="feature_settings_voice_enabled">Ansagen beim Laufen</string>
+    <string name="feature_settings_voice_enabled_hint">Auch mit gesperrtem Bildschirm</string>
+    <string name="feature_settings_thresholds">Warnen ab Abweichung von</string>
+    <string name="feature_settings_thresholds_hint">Bei jeder gewählten Grenze kommt eine Ansage, sobald du sie überschreitest.</string>
+    <string name="feature_settings_thresholds_none">Nichts gewählt: Es werden nur Start und Ziel angesagt.</string>
+    <string name="feature_settings_repeat">Wiederholen, solange du außerhalb bist</string>
+    <string name="feature_settings_repeat_hint">Erinnert dich, solange du jenseits der kleinsten gewählten Grenze bist.</string>
+    <string name="feature_settings_repeat_off">Aus</string>
+    <string name="feature_settings_seconds">%1$d s</string>
+    <string name="feature_settings_meters">%1$d m</string>
+</resources>

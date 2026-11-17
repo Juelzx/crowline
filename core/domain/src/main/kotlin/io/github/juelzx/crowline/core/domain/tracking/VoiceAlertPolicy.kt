@@ -4,10 +4,10 @@ import io.github.juelzx.crowline.core.model.DeviationBand
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** Tunables for spoken alerts. Defaults until the settings screen exists. */
+/** Tunables for spoken alerts; the user-facing ones are stored via `SettingsRepository`. */
 data class VoiceAlertConfig(
     val enabled: Boolean = true,
-    /** Distances from the line (ascending) whose crossing is announced. */
+    /** Distances from the line whose crossing is announced. Empty = only start and finish. */
     val thresholdsMeters: List<Int> = DeviationBand.entries.map(DeviationBand::maxMeters),
     /** Repeat while outside the first threshold; 0 disables repeats. */
     val repeatIntervalMillis: Long = 30_000,
@@ -15,7 +15,15 @@ data class VoiceAlertConfig(
     val hysteresisMeters: Double = 5.0,
     /** Spoken distances are rounded to this step ("about 45 m"); GPS is not more precise anyway. */
     val announceStepMeters: Int = 5,
-)
+) {
+    companion object {
+        /** Thresholds the user can pick from; 10 m is for the ambitious. */
+        val ThresholdOptionsMeters: List<Int> = listOf(10) + DeviationBand.entries.map(DeviationBand::maxMeters)
+
+        /** Repeat intervals the user can pick from; 0 = off. */
+        val RepeatOptionsSeconds: List<Int> = listOf(0, 15, 30, 60)
+    }
+}
 
 enum class LineSide { LEFT, RIGHT }
 
