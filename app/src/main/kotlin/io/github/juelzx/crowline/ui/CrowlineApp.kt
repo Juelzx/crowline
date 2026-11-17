@@ -25,6 +25,9 @@ import io.github.juelzx.crowline.feature.history.navigation.historyEntry
 import io.github.juelzx.crowline.feature.history.navigation.missionResultEntry
 import io.github.juelzx.crowline.feature.mission.navigation.MissionNavKey
 import io.github.juelzx.crowline.feature.mission.navigation.missionEntry
+import io.github.juelzx.crowline.feature.onboarding.navigation.OnboardingNavKey
+import io.github.juelzx.crowline.feature.onboarding.navigation.SafetyNoticeNavKey
+import io.github.juelzx.crowline.feature.onboarding.navigation.onboardingEntries
 import io.github.juelzx.crowline.feature.planner.navigation.PlannerNavKey
 import io.github.juelzx.crowline.feature.planner.navigation.plannerEntry
 import io.github.juelzx.crowline.feature.settings.navigation.SettingsNavKey
@@ -32,8 +35,8 @@ import io.github.juelzx.crowline.feature.settings.navigation.settingsEntry
 
 /** Root composable: owns the Navigation 3 back stack and wires feature entries together. */
 @Composable
-fun CrowlineApp(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(PlannerNavKey)
+fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier) {
+    val backStack = rememberNavBackStack(if (startWithOnboarding) OnboardingNavKey else PlannerNavKey)
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         NavDisplay(
@@ -69,7 +72,15 @@ fun CrowlineApp(modifier: Modifier = Modifier) {
                     onNewLine = { backStack.popToRoot() },
                     onWalkAgain = { missionId -> backStack.replaceTop(MissionNavKey(missionId)) },
                 )
-                settingsEntry(onBack = { backStack.removeLastOrNull() })
+                settingsEntry(
+                    onBack = { backStack.removeLastOrNull() },
+                    onOpenSafetyNotice = { backStack.add(SafetyNoticeNavKey) },
+                )
+                onboardingEntries(
+                    // Accepted: the map replaces the notice, so back does not return to it.
+                    onAccepted = { backStack.replaceTop(PlannerNavKey) },
+                    onCloseSafetyNotice = { backStack.removeLastOrNull() },
+                )
             },
         )
     }

@@ -13,4 +13,7 @@
     <string name="feature_settings_repeat_off">Off</string>
     <string name="feature_settings_seconds">%1$d s</string>
     <string name="feature_settings_meters">%1$d m</string>
+    <string name="feature_settings_about_section">About</string>
+    <string name="feature_settings_safety_notice">Safety notes</string>
+    <string name="feature_settings_version">Crowline %1$s · Map data © OpenStreetMap contributors</string>
 </resources>

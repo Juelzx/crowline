@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_onboarding_headline">Eine Linie.\nKein Umweg.</string>
+    <string name="feature_onboarding_intro">Setz zwei Punkte auf der Karte und lauf die gerade Linie dazwischen. Crowline misst live, wie weit du abweichst.</string>
+    <string name="feature_onboarding_safety_title">Bevor du losgehst</string>
+    <string name="feature_onboarding_safety_property">Betritt keine Privatgrundstücke, Schutzgebiete oder gesperrten Flächen.</string>
+    <string name="feature_onboarding_safety_crossings">Überquere Straßen, Gleise und Gewässer nur an sicheren Stellen.</string>
+    <string name="feature_onboarding_safety_terrain">Die Linie ist kein Weg: Achte auf Gelände, Wetter und deine Grenzen.</string>
+    <string name="feature_onboarding_safety_gps">GPS kann um mehrere Meter abweichen.</string>
+    <string name="feature_onboarding_accept_check">Ich habe die Hinweise gelesen und bin auf eigene Verantwortung unterwegs.</string>
+    <string name="feature_onboarding_accept">Einverstanden – los geht\'s</string>
+    <string name="feature_onboarding_later">Die Hinweise findest du jederzeit in den Einstellungen.</string>
+    <string name="feature_onboarding_close">Schließen</string>
+    <string name="feature_onboarding_review_title">Sicherheitshinweise</string>
+</resources>

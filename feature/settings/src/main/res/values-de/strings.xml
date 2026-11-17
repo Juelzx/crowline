@@ -13,4 +13,7 @@
     <string name="feature_settings_repeat_off">Aus</string>
     <string name="feature_settings_seconds">%1$d s</string>
     <string name="feature_settings_meters">%1$d m</string>
+    <string name="feature_settings_about_section">Info</string>
+    <string name="feature_settings_safety_notice">Sicherheitshinweise</string>
+    <string name="feature_settings_version">Crowline %1$s · Kartendaten © OpenStreetMap-Mitwirkende</string>
 </resources>

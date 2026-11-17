@@ -15,4 +15,14 @@ interface SettingsRepository {
 
     /** 0 disables repeats while outside the first threshold. */
     suspend fun setVoiceAlertRepeatSeconds(seconds: Int)
+
+    /** Version of the safety notice the user accepted; 0 if never. */
+    val acceptedSafetyNoticeVersion: Flow<Int>
+
+    suspend fun acceptSafetyNotice(version: Int)
 }
+
+/**
+ * Bump when the safety notice changes materially: everyone has to accept the new text once.
+ */
+const val CurrentSafetyNoticeVersion = 1

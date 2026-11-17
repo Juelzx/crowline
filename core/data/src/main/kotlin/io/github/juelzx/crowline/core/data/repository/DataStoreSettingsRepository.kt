@@ -48,10 +48,19 @@ internal class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[VoiceRepeatSeconds] = seconds }
     }
 
+    override val acceptedSafetyNoticeVersion: Flow<Int> = dataStore.data
+        .map { preferences -> preferences[SafetyNoticeVersion] ?: 0 }
+        .distinctUntilChanged()
+
+    override suspend fun acceptSafetyNotice(version: Int) {
+        dataStore.edit { it[SafetyNoticeVersion] = version }
+    }
+
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
         val VoiceEnabled = booleanPreferencesKey("voice_alerts_enabled")
         val VoiceThresholds = stringSetPreferencesKey("voice_alert_thresholds_m")
         val VoiceRepeatSeconds = intPreferencesKey("voice_alert_repeat_s")
+        val SafetyNoticeVersion = intPreferencesKey("safety_notice_accepted_version")
     }
 }

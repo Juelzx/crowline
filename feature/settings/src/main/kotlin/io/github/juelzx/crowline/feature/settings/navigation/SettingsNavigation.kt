@@ -8,8 +8,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SettingsNavKey : NavKey
 
-fun EntryProviderScope<NavKey>.settingsEntry(onBack: () -> Unit) {
+fun EntryProviderScope<NavKey>.settingsEntry(
+    onBack: () -> Unit,
+    onOpenSafetyNotice: () -> Unit,
+) {
     entry<SettingsNavKey> {
-        SettingsRoute(onBack = onBack)
+        SettingsRoute(onBack = onBack, onOpenSafetyNotice = onOpenSafetyNotice)
     }
 }

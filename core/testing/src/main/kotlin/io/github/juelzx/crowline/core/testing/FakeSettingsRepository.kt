@@ -24,6 +24,14 @@ class FakeSettingsRepository(initial: VoiceAlertConfig = VoiceAlertConfig()) : S
         state.value = state.value.copy(repeatIntervalMillis = seconds * MILLIS_PER_SECOND)
     }
 
+    private val safetyNotice = MutableStateFlow(0)
+
+    override val acceptedSafetyNoticeVersion: StateFlow<Int> = safetyNotice
+
+    override suspend fun acceptSafetyNotice(version: Int) {
+        safetyNotice.value = version
+    }
+
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
     }

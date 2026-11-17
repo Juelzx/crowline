@@ -43,6 +43,16 @@ class DataStoreSettingsRepositoryTest {
     }
 
     @Test
+    fun `safety notice acceptance is remembered by version`() = runTest {
+        val settings = repository()
+        assertEquals(0, settings.acceptedSafetyNoticeVersion.first())
+
+        settings.acceptSafetyNotice(1)
+
+        assertEquals(1, settings.acceptedSafetyNoticeVersion.first())
+    }
+
+    @Test
     fun `no thresholds is a valid choice`() = runTest {
         val settings = repository()
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_onboarding_brand" translatable="false">Crowline</string>
+    <string name="feature_onboarding_headline">One line.\nNo detours.</string>
+    <string name="feature_onboarding_intro">Set two points on the map and walk the straight line between them. Crowline measures live how far you stray.</string>
+    <string name="feature_onboarding_safety_title">Before you set off</string>
+    <string name="feature_onboarding_safety_property">Don\'t enter private property, nature reserves or closed areas.</string>
+    <string name="feature_onboarding_safety_crossings">Cross roads, railways and water only where it is safe.</string>
+    <string name="feature_onboarding_safety_terrain">The line is not a path: watch the terrain, the weather and your limits.</string>
+    <string name="feature_onboarding_safety_gps">GPS can be off by several meters.</string>
+    <string name="feature_onboarding_accept_check">I have read these notes and walk at my own risk.</string>
+    <string name="feature_onboarding_accept">Agree – let\'s go</string>
+    <string name="feature_onboarding_later">You can read these notes again in the settings at any time.</string>
+    <string name="feature_onboarding_close">Close</string>
+    <string name="feature_onboarding_review_title">Safety notes</string>
+</resources>

@@ -21,7 +21,8 @@ with a unidirectional data flow (MVI-style `UiState` per screen).
 | `feature:planner` | Feature | Set A/B on the map, manage routes |
 | `feature:mission` | Feature | Live tracking, deviation, voice alerts |
 | `feature:history` | Feature | Past missions and scores |
-| `feature:settings` | Feature | Voice alert settings (DataStore) |
+| `feature:settings` | Feature | Voice alert settings (DataStore), about & safety notes |
+| `feature:onboarding` | Feature | First-start welcome with the safety notice that must be accepted |
 
 Rules:
 - Features depend on `core:*` only, never on other features.

@@ -41,10 +41,16 @@ import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 @Composable
 internal fun SettingsRoute(
     onBack: () -> Unit,
+    onOpenSafetyNotice: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    SettingsScreen(uiState = uiState, onAction = viewModel::onAction, onBack = onBack)
+    SettingsScreen(
+        uiState = uiState,
+        onAction = viewModel::onAction,
+        onBack = onBack,
+        onOpenSafetyNotice = onOpenSafetyNotice,
+    )
 }
 
 @Composable
@@ -52,6 +58,7 @@ internal fun SettingsScreen(
     uiState: SettingsUiState,
     onAction: (SettingsAction) -> Unit,
     onBack: () -> Unit,
+    onOpenSafetyNotice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -78,6 +85,7 @@ internal fun SettingsScreen(
         AnimatedVisibility(visible = !uiState.isLoading, enter = fadeIn(tween(ContentFadeMillis))) {
             VoiceAlertSection(uiState, onAction)
         }
+        AboutSection(onOpenSafetyNotice = onOpenSafetyNotice)
     }
 }
 
@@ -163,7 +171,7 @@ private fun SettingLabel(title: String, hint: String) {
 }
 
 @Composable
-private fun SettingsCard(title: String, content: @Composable () -> Unit) {
+internal fun SettingsCard(title: String, content: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(16.dp)) {
             Text(
@@ -191,6 +199,7 @@ private fun SettingsScreenPreview() {
             ),
             onAction = {},
             onBack = {},
+            onOpenSafetyNotice = {},
         )
     }
 }
