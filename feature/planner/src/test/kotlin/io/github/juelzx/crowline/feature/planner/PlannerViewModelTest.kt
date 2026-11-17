@@ -130,6 +130,9 @@ class PlannerViewModelTest {
 
         viewModel.onAction(PlannerAction.MissionOpened)
         assertNull(state.createdMissionId)
+        // Back on the planner the map is clean for the next line.
+        assertEquals(PlannerStep.PLACE_START, state.step)
+        assertEquals("", state.name)
     }
 
     @Test

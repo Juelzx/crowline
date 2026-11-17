@@ -107,8 +107,14 @@ class PlannerViewModel @Inject constructor(
             PlannerAction.ResetLine -> resetLine(newStart = null)
             PlannerAction.StartMission -> startMission()
             PlannerAction.LocateMe -> locateMe()
-            PlannerAction.MissionOpened -> _uiState.update { it.copy(createdMissionId = null) }
+            PlannerAction.MissionOpened -> onMissionOpened()
         }
+    }
+
+    /** The line now lives in its mission; back on the planner the user starts with a clean map. */
+    private fun onMissionOpened() {
+        resetLine(newStart = null)
+        _uiState.update { it.copy(name = "", createdMissionId = null) }
     }
 
     private fun onMapTapped(point: GeoPoint) {

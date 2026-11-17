@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -99,12 +100,22 @@ internal fun MissionRoute(
         }
     }
 
+    // An aborted mission has nothing left to show: leave once the status is stored, not before,
+    // so the write is never cancelled with this screen's ViewModel.
+    var abortRequested by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(abortRequested, uiState.mission?.status) {
+        if (abortRequested && uiState.mission?.status == MissionStatus.ABORTED) onBack()
+    }
+
     MissionScreen(
         uiState = uiState,
         permissionDenied = permissionDenied,
         onStart = startTracking,
         onPause = { viewModel.onAction(MissionAction.Pause) },
-        onAbort = { viewModel.onAction(MissionAction.Abort) },
+        onAbort = {
+            abortRequested = true
+            viewModel.onAction(MissionAction.Abort)
+        },
         onBack = onBack,
         onShowResult = onShowResult,
         onSimulate = {
