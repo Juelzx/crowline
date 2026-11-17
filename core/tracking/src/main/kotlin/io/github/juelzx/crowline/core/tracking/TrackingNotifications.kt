@@ -10,6 +10,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.juelzx.crowline.core.domain.tracking.GpsQuality
+import io.github.juelzx.crowline.core.domain.tracking.LiveFix
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
 import javax.inject.Inject
@@ -39,8 +41,17 @@ internal class TrackingNotifications @Inject constructor(
     }
 
     private fun describe(live: LiveTracking): String {
-        val fix = live.fix ?: return context.getString(R.string.core_tracking_waiting_for_gps)
-        return when (live.phase) {
+        val fix = live.fix
+        return when {
+            live.gps.quality == GpsQuality.LOST -> context.getString(R.string.core_tracking_gps_lost)
+            live.gps.isWeak -> context.getString(R.string.core_tracking_gps_weak)
+            fix == null -> context.getString(R.string.core_tracking_waiting_for_gps)
+            else -> describeFix(live.phase, fix)
+        }
+    }
+
+    private fun describeFix(phase: TrackingPhase, fix: LiveFix): String =
+        when (phase) {
             TrackingPhase.APPROACHING_START ->
                 context.getString(R.string.core_tracking_to_start, fix.distanceToStartMeters.roundToInt())
             TrackingPhase.ON_COURSE -> {
@@ -54,7 +65,6 @@ internal class TrackingNotifications @Inject constructor(
             }
             TrackingPhase.FINISHED -> context.getString(R.string.core_tracking_finished)
         }
-    }
 
     private fun builder(): NotificationCompat.Builder =
         NotificationCompat.Builder(context, CHANNEL_ID)

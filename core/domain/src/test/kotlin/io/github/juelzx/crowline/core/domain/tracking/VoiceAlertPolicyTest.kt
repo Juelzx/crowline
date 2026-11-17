@@ -113,6 +113,19 @@ class VoiceAlertPolicyTest {
     }
 
     @Test
+    fun `weak gps is announced once and recovery only with a good signal`() {
+        val good = live(offset = 3.0, atSeconds = 1)
+        val unscored = good.copy(gps = GpsSignal.of(45f))
+        val lost = good.copy(gps = GpsSignal.Lost)
+        val borderline = good.copy(gps = GpsSignal.of(25f))
+        val fair = good.copy(gps = GpsSignal.of(15f))
+
+        val alerts = run(onCourse, good.copy(gps = GpsSignal.of(5f)), unscored, lost, borderline, fair)
+
+        assertEquals(listOf(null, VoiceAlert.GpsWeak, null, null, VoiceAlert.GpsRecovered), alerts)
+    }
+
+    @Test
     fun `disabled alerts stay silent`() {
         val silent = VoiceAlertPolicy(VoiceAlertConfig(enabled = false))
 

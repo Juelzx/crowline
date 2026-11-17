@@ -3,6 +3,8 @@
     <string name="core_tracking_channel_name">Missions-Tracking</string>
     <string name="core_tracking_notification_title">Mission läuft</string>
     <string name="core_tracking_waiting_for_gps">Warte auf GPS…</string>
+    <string name="core_tracking_gps_weak">GPS schwach – Wertung pausiert</string>
+    <string name="core_tracking_gps_lost">GPS-Signal verloren – suche…</string>
     <string name="core_tracking_to_start">Noch %d m bis zum Startpunkt</string>
     <string name="core_tracking_offset_left">%d m links der Linie</string>
     <string name="core_tracking_offset_right">%d m rechts der Linie</string>
@@ -13,6 +15,8 @@
     <string name="core_tracking_voice_start">Start erreicht. Ab jetzt zählt die Wertung.</string>
     <string name="core_tracking_voice_finish">Ziel erreicht! Gut gemacht.</string>
     <string name="core_tracking_voice_back_on_line">Du bist wieder auf der Linie.</string>
+    <string name="core_tracking_voice_gps_weak">GPS-Signal schwach. Die Wertung pausiert, bis es besser wird.</string>
+    <string name="core_tracking_voice_gps_recovered">GPS-Signal wieder gut.</string>
     <plurals name="core_tracking_voice_off_left">
         <item quantity="one">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>
         <item quantity="other">Du bist etwa %d Meter links der Linie. Halte dich rechts.</item>

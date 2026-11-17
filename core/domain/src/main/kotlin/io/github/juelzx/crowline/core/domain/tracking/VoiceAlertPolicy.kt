@@ -38,17 +38,24 @@ sealed interface VoiceAlert {
 
     /** [meters] is already rounded for speaking; [side] is where the walker is, not where to go. */
     data class OffLine(val meters: Int, val side: LineSide) : VoiceAlert
+
+    /** GPS too weak to score, or lost; scoring pauses until it recovers. */
+    data object GpsWeak : VoiceAlert
+
+    data object GpsRecovered : VoiceAlert
 }
 
 /**
  * Per-session memory of the alert policy.
  *
  * @property level number of thresholds currently exceeded (0 = within the first one).
+ * @property gpsWeak whether a weak-GPS warning is outstanding.
  */
 data class VoiceAlertState(
     val phase: TrackingPhase? = null,
     val level: Int = 0,
     val lastAlertAtMillis: Long? = null,
+    val gpsWeak: Boolean = false,
 )
 
 /**
@@ -59,6 +66,8 @@ data class VoiceAlertState(
  * - While outside, the deviation is repeated every [VoiceAlertConfig.repeatIntervalMillis].
  * - Coming back inside the first threshold says so once.
  * - Reaching A and B is always announced.
+ * - Losing a usable GPS signal is announced once, and again once it is good or fair again
+ *   (deliberately not "just usable", so a borderline signal doesn't chatter).
  */
 class VoiceAlertPolicy(private val config: VoiceAlertConfig = VoiceAlertConfig()) {
 
@@ -66,10 +75,12 @@ class VoiceAlertPolicy(private val config: VoiceAlertConfig = VoiceAlertConfig()
         val fix = live.fix
         val now = fix?.sample?.timestampMillis
         val level = fix?.let { levelFor(abs(it.position.offsetMeters), state.level) } ?: state.level
+        val gpsAlert = gpsAlert(state.gpsWeak, live)
 
         val alert = when {
             !config.enabled -> null
             else -> phaseAlert(state.phase, live.phase)
+                ?: gpsAlert
                 ?: fix?.takeIf { live.phase == TrackingPhase.ON_COURSE }
                     ?.let { deviationAlert(state, level, it.position.offsetMeters, it.sample.timestampMillis) }
         }
@@ -78,8 +89,23 @@ class VoiceAlertPolicy(private val config: VoiceAlertConfig = VoiceAlertConfig()
             phase = live.phase,
             level = level,
             lastAlertAtMillis = if (alert != null && now != null) now else state.lastAlertAtMillis,
+            gpsWeak = when (gpsAlert) {
+                VoiceAlert.GpsWeak -> true
+                VoiceAlert.GpsRecovered -> false
+                else -> state.gpsWeak
+            },
         )
         return newState to alert
+    }
+
+    private fun gpsAlert(wasWeak: Boolean, live: LiveTracking): VoiceAlert? {
+        val quality = live.gps.quality
+        return when {
+            live.phase == TrackingPhase.FINISHED -> null
+            !wasWeak && live.gps.isWeak -> VoiceAlert.GpsWeak
+            wasWeak && (quality == GpsQuality.GOOD || quality == GpsQuality.FAIR) -> VoiceAlert.GpsRecovered
+            else -> null
+        }
     }
 
     private fun phaseAlert(previous: TrackingPhase?, current: TrackingPhase): VoiceAlert? = when {

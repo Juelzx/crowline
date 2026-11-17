@@ -77,7 +77,7 @@ internal fun MissionPanel(
     }
 }
 
-/** Status pill (band, phase or mission status) with the GPS accuracy next to it. */
+/** Status pill (band, phase or mission status) with the GPS signal next to it. */
 @Composable
 private fun StatusLine(uiState: MissionUiState) {
     val live = uiState.live
@@ -118,14 +118,7 @@ private fun StatusLine(uiState: MissionUiState) {
                 .background(colors.first)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         )
-        fix?.let {
-            Text(
-                text = stringResource(R.string.feature_mission_gps_accuracy, it.sample.accuracyMeters.roundToInt()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
+        live?.let { GpsIndicator(it.gps) }
     }
 }
 

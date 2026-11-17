@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.StateFlow
 data class LiveTracking(
     val missionId: Long,
     val phase: TrackingPhase,
-    /** Latest accepted fix; `null` until the first sufficiently accurate GPS fix arrives. */
+    /** Latest accepted fix; `null` until the first sufficiently accurate GPS fix arrives. Can be stale, see [gps]. */
     val fix: LiveFix? = null,
+    /** Quality of the most recent GPS update, including fixes too inaccurate to be scored. */
+    val gps: GpsSignal = GpsSignal.Searching,
 )
 
 sealed interface TrackingStatus {

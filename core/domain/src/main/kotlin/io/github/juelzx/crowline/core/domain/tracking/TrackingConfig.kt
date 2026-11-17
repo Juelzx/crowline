@@ -12,4 +12,10 @@ data class TrackingConfig(
     val startRadiusMeters: Double = 25.0,
     /** The mission finishes once the walker is this close to the end point. */
     val finishRadiusMeters: Double = 25.0,
+    /** Fixes at least this accurate count as a good signal. */
+    val goodAccuracyMeters: Float = 10f,
+    /** Fixes at least this accurate count as a fair signal; worse is poor. */
+    val fairAccuracyMeters: Float = 20f,
+    /** Without any fix for this long the signal counts as lost. */
+    val signalLostAfterMillis: Long = 15_000,
 )

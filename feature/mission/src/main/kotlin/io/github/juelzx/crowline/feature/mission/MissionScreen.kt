@@ -188,6 +188,7 @@ private fun MissionContent(
         ) {
             MissionTopBar(route = route, onBack = onBack)
             SimulationBar(uiState = uiState, onSimulate = onSimulate, onStop = onStopSimulation)
+            uiState.live?.gps?.takeIf { it.isWeak }?.let { GpsWarningBanner(it) }
         }
 
         val phase = uiState.live?.phase

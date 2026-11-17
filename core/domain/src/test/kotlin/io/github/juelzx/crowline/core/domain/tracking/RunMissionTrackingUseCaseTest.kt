@@ -12,7 +12,11 @@ import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import io.github.juelzx.crowline.core.testing.FakeTrackRepository
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -37,8 +41,10 @@ class RunMissionTrackingUseCaseTest {
     private fun sample(eastMeters: Double, time: Long) =
         LocationSample(GeoPoint(0.0, metersToDegrees(eastMeters)), accuracyMeters = 5f, timestampMillis = time)
 
-    private fun useCase(vararg samples: LocationSample) = RunMissionTrackingUseCase(
-        locationTracker = FakeLocationTracker(samples = samples.toList()),
+    private fun useCase(vararg samples: LocationSample) = useCase(FakeLocationTracker(samples = samples.toList()))
+
+    private fun useCase(locationTracker: FakeLocationTracker) = RunMissionTrackingUseCase(
+        locationTracker = locationTracker,
         missionRepository = missions,
         routeRepository = routes,
         trackRepository = tracks,
@@ -49,6 +55,47 @@ class RunMissionTrackingUseCaseTest {
             CalculateMissionScoreUseCase(),
         ),
     )
+
+    @Test
+    fun `inaccurate fixes are reported as poor signal but not recorded`() = runTest {
+        missions.put(
+            Mission(id = 7, routeId = 1, status = MissionStatus.PAUSED, createdAtMillis = 0, startedAtMillis = 1),
+        )
+        val good = sample(100.0, time = 1)
+        val inaccurate = sample(200.0, time = 2).copy(accuracyMeters = 45f)
+        val tracker = FakeLocationTracker(updates = flowOf(good, inaccurate))
+
+        val emitted = useCase(tracker)(missionId = 7).take(3).toList()
+
+        val poor = emitted.last()
+        assertEquals(GpsQuality.POOR, poor.gps.quality)
+        assertEquals(false, poor.gps.isScored)
+        assertEquals(true, poor.gps.isWeak)
+        // The last usable position stays visible.
+        assertEquals(good, poor.fix?.sample)
+        assertEquals(listOf(1L), tracks.samples(7).map { it.second.timestampMillis })
+    }
+
+    @Test
+    fun `a gap without fixes is reported as lost signal`() = runTest {
+        missions.put(
+            Mission(id = 7, routeId = 1, status = MissionStatus.PAUSED, createdAtMillis = 0, startedAtMillis = 1),
+        )
+        val tracker = FakeLocationTracker(
+            updates = flow {
+                emit(sample(100.0, time = 1))
+                delay(20_000)
+                emit(sample(110.0, time = 2))
+            },
+        )
+
+        val qualities = useCase(tracker)(missionId = 7).take(4).toList().map { it.gps.quality }
+
+        assertEquals(
+            listOf(GpsQuality.SEARCHING, GpsQuality.GOOD, GpsQuality.LOST, GpsQuality.GOOD),
+            qualities,
+        )
+    }
 
     @Test
     fun `full walk records start, finish and completes`() = runTest {

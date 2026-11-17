@@ -8,12 +8,16 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 
-/** Replays [samples] as location updates; [current] answers one-shot requests. */
+/**
+ * Replays [samples] as location updates, or [updates] when set (e.g. a flow with delays to
+ * simulate signal loss); [current] answers one-shot requests.
+ */
 class FakeLocationTracker(
     var samples: List<LocationSample> = emptyList(),
     var current: LocationSample? = null,
+    var updates: Flow<LocationSample>? = null,
 ) : LocationTracker {
-    override fun locationUpdates(intervalMillis: Long): Flow<LocationSample> = samples.asFlow()
+    override fun locationUpdates(intervalMillis: Long): Flow<LocationSample> = updates ?: samples.asFlow()
 
     override suspend fun currentLocation(): LocationSample? = current
 }

@@ -124,6 +124,8 @@ internal class VoiceAnnouncer @Inject constructor(
             VoiceAlert.StartReached -> resources.getString(R.string.core_tracking_voice_start)
             VoiceAlert.FinishReached -> resources.getString(R.string.core_tracking_voice_finish)
             VoiceAlert.BackOnLine -> resources.getString(R.string.core_tracking_voice_back_on_line)
+            VoiceAlert.GpsWeak -> resources.getString(R.string.core_tracking_voice_gps_weak)
+            VoiceAlert.GpsRecovered -> resources.getString(R.string.core_tracking_voice_gps_recovered)
             is VoiceAlert.OffLine -> resources.getQuantityString(
                 when (alert.side) {
                     LineSide.LEFT -> R.plurals.core_tracking_voice_off_left

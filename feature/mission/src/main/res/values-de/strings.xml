@@ -15,6 +15,15 @@
     <string name="feature_mission_pill_approaching">Auf dem Weg zu A</string>
     <string name="feature_mission_pill_searching_gps">GPS wird gesucht</string>
     <string name="feature_mission_gps_accuracy">GPS ±%1$d m</string>
+    <string name="feature_mission_gps_accuracy_short">±%1$d m</string>
+    <string name="feature_mission_gps_description">GPS %1$s %2$s</string>
+    <string name="feature_mission_gps_searching">wird gesucht</string>
+    <string name="feature_mission_gps_good">gut</string>
+    <string name="feature_mission_gps_fair">mittel</string>
+    <string name="feature_mission_gps_poor">schwach</string>
+    <string name="feature_mission_gps_lost">verloren</string>
+    <string name="feature_mission_gps_weak_banner">GPS schwach (±%1$d m) – Wertung pausiert</string>
+    <string name="feature_mission_gps_lost_banner">GPS-Signal verloren – suche Position…</string>
 
     <string name="feature_mission_waiting_for_gps">Warte auf GPS…</string>
     <string name="feature_mission_to_start_label">bis Start A</string>
