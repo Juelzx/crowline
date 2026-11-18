@@ -43,10 +43,20 @@ internal abstract class DataModule {
     abstract fun bindClock(impl: SystemClock): Clock
 
     companion object {
-        /** One DataStore per file and process, hence a singleton. */
+        /** One DataStore per file and process, hence singletons. Backed up with the app data. */
         @Provides
         @Singleton
         fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile("settings") })
+
+        /** Excluded from backup in res/xml/backup_rules.xml and data_extraction_rules.xml. */
+        @Provides
+        @Singleton
+        @DeviceLocal
+        fun provideDeviceLocalDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(DEVICE_LOCAL_STORE) })
+
+        /** File name is referenced by the backup rules in the app module. */
+        private const val DEVICE_LOCAL_STORE = "device_local"
     }
 }

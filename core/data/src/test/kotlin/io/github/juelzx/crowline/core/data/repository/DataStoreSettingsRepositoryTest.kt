@@ -22,6 +22,9 @@ class DataStoreSettingsRepositoryTest {
         PreferenceDataStoreFactory.create(scope = backgroundScope) {
             File(folder.root, "settings.preferences_pb")
         },
+        PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            File(folder.root, "device_local.preferences_pb")
+        },
     )
 
     @Test
