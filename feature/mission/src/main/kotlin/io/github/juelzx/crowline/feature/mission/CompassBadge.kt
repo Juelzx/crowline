@@ -85,7 +85,7 @@ internal fun CompassBadge(
     // The course is a fallback: a muted arrow tells it apart from the live direction to the target.
     val arrowColor = when (target) {
         is CompassTarget.Point -> MaterialTheme.colorScheme.primary
-        is CompassTarget.Course -> MaterialTheme.colorScheme.outline
+        is CompassTarget.Course -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     Column(
