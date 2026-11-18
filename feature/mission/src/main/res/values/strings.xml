@@ -75,4 +75,6 @@
 
     <string name="feature_mission_compass_label">%1$s · %2$s</string>
     <string name="feature_mission_compass_description">Direction to %1$s, %2$s away</string>
+    <string name="feature_mission_compass_course_label">Course %1$d°</string>
+    <string name="feature_mission_compass_course_description">No current GPS fix. Arrow shows the course of the line, %1$d degrees.</string>
 </resources>

@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
-import io.github.juelzx.crowline.core.domain.tracking.TrackingPhase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.map.CrowlineMap
 import io.github.juelzx.crowline.core.model.GeoPoint
@@ -217,13 +216,10 @@ private fun MissionContent(
             uiState.live?.gps?.takeIf { it.isWeak && uiState.locationEnabled }?.let { GpsWarningBanner(it) }
         }
 
-        val phase = uiState.live?.phase
-        if (position != null && phase != null && phase != TrackingPhase.FINISHED) {
-            val toStart = phase == TrackingPhase.APPROACHING_START
+        val compassTarget = uiState.live?.let { live -> compassTargetFor(live, route, line.bearingDegrees) }
+        if (compassTarget != null) {
             CompassBadge(
-                position = position,
-                target = if (toStart) route.start else route.end,
-                targetLabel = if (toStart) "A" else "B",
+                target = compassTarget,
                 magneticHeading = magneticHeading,
                 modifier = Modifier
                     .align(Alignment.BottomStart)

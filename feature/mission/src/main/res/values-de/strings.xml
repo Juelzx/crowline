@@ -73,4 +73,6 @@
 
     <string name="feature_mission_compass_label">%1$s · %2$s</string>
     <string name="feature_mission_compass_description">Richtung zu %1$s, noch %2$s</string>
+    <string name="feature_mission_compass_course_label">Kurs %1$d°</string>
+    <string name="feature_mission_compass_course_description">Kein aktuelles GPS-Signal. Der Pfeil zeigt den Kurs der Linie, %1$d Grad.</string>
 </resources>
