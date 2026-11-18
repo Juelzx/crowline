@@ -27,4 +27,8 @@ object CrowlineIcons {
     @DrawableRes val Play: Int = R.drawable.crowline_ic_play
 
     @DrawableRes val Settings: Int = R.drawable.crowline_ic_settings
+
+    @DrawableRes val VolumeOff: Int = R.drawable.crowline_ic_volume_off
+
+    @DrawableRes val VolumeOn: Int = R.drawable.crowline_ic_volume_on
 }

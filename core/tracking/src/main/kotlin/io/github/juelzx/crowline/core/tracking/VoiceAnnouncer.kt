@@ -65,6 +65,16 @@ internal class VoiceAnnouncer @Inject constructor(
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
     }
 
+    /** Stops the current alert and drops one still waiting for the engine. */
+    fun silence() {
+        pending = null
+        if (isSpeaking) {
+            engine?.stop()
+            // stop() reports onStop, not onDone, so the listener never ends the utterance itself.
+            onUtteranceEnded()
+        }
+    }
+
     /** Frees the engine once the current alert has been spoken (e.g. "finish reached"). */
     fun release() {
         if (isSpeaking) releaseWhenDone = true else shutDown()

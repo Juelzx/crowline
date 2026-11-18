@@ -3,6 +3,7 @@
     <string name="feature_mission_not_found">Mission not found</string>
     <string name="feature_mission_back">Back</string>
     <string name="feature_mission_center_on_me">Center on my position</string>
+    <string name="feature_mission_voice_alerts">Voice alerts</string>
 
     <string name="feature_mission_status_planned">Ready</string>
     <string name="feature_mission_status_active">Running</string>

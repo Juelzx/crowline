@@ -10,20 +10,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,8 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -123,6 +115,7 @@ internal fun MissionRoute(
             viewModel.onAction(MissionAction.SimulateWalk)
         },
         onStopSimulation = { viewModel.onAction(MissionAction.StopSimulation) },
+        onToggleVoice = { viewModel.onAction(MissionAction.ToggleVoice) },
         magneticHeading = { magneticHeading.value },
     )
 }
@@ -138,6 +131,7 @@ internal fun MissionScreen(
     modifier: Modifier = Modifier,
     onSimulate: () -> Unit = {},
     onStopSimulation: () -> Unit = {},
+    onToggleVoice: () -> Unit = {},
     magneticHeading: () -> Double? = { null },
     onShowResult: () -> Unit = {},
 ) {
@@ -160,6 +154,7 @@ internal fun MissionScreen(
             onBack = onBack,
             onSimulate = onSimulate,
             onStopSimulation = onStopSimulation,
+            onToggleVoice = onToggleVoice,
             magneticHeading = magneticHeading,
             onShowResult = onShowResult,
             modifier = modifier,
@@ -178,6 +173,7 @@ private fun MissionContent(
     onBack: () -> Unit,
     onSimulate: () -> Unit,
     onStopSimulation: () -> Unit,
+    onToggleVoice: () -> Unit,
     magneticHeading: () -> Double?,
     onShowResult: () -> Unit,
     modifier: Modifier = Modifier,
@@ -207,7 +203,13 @@ private fun MissionContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.padding(16.dp),
         ) {
-            MissionTopBar(route = route, onBack = onBack)
+            MissionTopBar(
+                route = route,
+                onBack = onBack,
+                // Muting only matters while the mission can still be walked.
+                voiceEnabled = uiState.voiceEnabled.takeIf { uiState.canAbort },
+                onToggleVoice = onToggleVoice,
+            )
             SimulationBar(uiState = uiState, onSimulate = onSimulate, onStop = onStopSimulation)
             SetupBanners(
                 locationEnabled = uiState.locationEnabled,
@@ -266,57 +268,6 @@ private fun MissionContent(
             },
             onDismiss = { confirmAbort = false },
         )
-    }
-}
-
-/**
- * Back button plus, only for lines the user named, a small dark name tag. Deliberately not a wide
- * white bar with a place name: that reads like a navigation search field, and this challenge is
- * about ignoring streets.
- */
-@Composable
-private fun MissionTopBar(route: Route, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Surface(shape = CircleShape, shadowElevation = 4.dp) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    painter = painterResource(CrowlineIcons.Back),
-                    contentDescription = stringResource(R.string.feature_mission_back),
-                )
-            }
-        }
-        if (route.name.isNotBlank()) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.inverseSurface,
-                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                shadowElevation = 4.dp,
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(CrowlineIcons.Line),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = route.name,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
     }
 }
 

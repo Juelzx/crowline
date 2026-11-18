@@ -10,6 +10,7 @@ import io.github.juelzx.crowline.core.domain.location.HeadingSensor
 import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.SimulationState
 import io.github.juelzx.crowline.core.domain.location.WalkSimulator
+import io.github.juelzx.crowline.core.domain.repository.SettingsRepository
 import io.github.juelzx.crowline.core.domain.tracking.LiveTracking
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
@@ -23,6 +24,7 @@ import io.github.juelzx.crowline.core.model.Route
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,6 +44,8 @@ data class MissionUiState(
     val simulation: SimulationState = SimulationState.Idle,
     /** System location switch; tracking cannot work while it is off. */
     val locationEnabled: Boolean = true,
+    /** The "voice alerts" setting; the map's mute button and the settings screen share it. */
+    val voiceEnabled: Boolean = true,
 ) {
     val isTracking: Boolean get() = live != null
 
@@ -62,6 +66,9 @@ sealed interface MissionAction {
 
     data object Abort : MissionAction
 
+    /** Mutes or unmutes the voice alerts, also mid-walk. */
+    data object ToggleVoice : MissionAction
+
     /** Debug only: replay a walk from before A to B as the device location. */
     data object SimulateWalk : MissionAction
 
@@ -77,6 +84,7 @@ class MissionViewModel @AssistedInject constructor(
     headingSensor: HeadingSensor,
     locationSettings: LocationSettings,
     private val abortMission: AbortMissionUseCase,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     /** Phone heading for the compass; the sensor only runs while the screen collects it. */
@@ -89,7 +97,8 @@ class MissionViewModel @AssistedInject constructor(
         trackingController.status,
         walkSimulator.state,
         locationSettings.isLocationEnabled,
-    ) { progress, status, simulation, locationEnabled ->
+        settingsRepository.voiceAlerts.map { it.enabled },
+    ) { progress, status, simulation, locationEnabled, voiceEnabled ->
         val live = (status as? TrackingStatus.Running)?.live?.takeIf { it.missionId == missionId }
         MissionUiState(
             isLoading = false,
@@ -101,6 +110,7 @@ class MissionViewModel @AssistedInject constructor(
             canSimulate = walkSimulator.isAvailable,
             simulation = simulation,
             locationEnabled = locationEnabled,
+            voiceEnabled = voiceEnabled,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -118,6 +128,11 @@ class MissionViewModel @AssistedInject constructor(
             MissionAction.Abort -> {
                 walkSimulator.stop()
                 viewModelScope.launch { abortMission(missionId) }
+            }
+            // Read the stored value, not uiState: that one is stale while nothing collects it.
+            MissionAction.ToggleVoice -> viewModelScope.launch {
+                val enabled = settingsRepository.voiceAlerts.first().enabled
+                settingsRepository.setVoiceAlertsEnabled(!enabled)
             }
             MissionAction.SimulateWalk -> uiState.value.route?.let { walkSimulator.start(it.start, it.end) }
             MissionAction.StopSimulation -> walkSimulator.stop()

@@ -32,7 +32,13 @@ internal class VoiceAlertSession @Inject constructor(
         announcer.open()
         if (settingsJob?.isActive != true) {
             settingsJob = scope.launch {
-                launch { settingsRepository.voiceAlerts.collect { config -> policy = VoiceAlertPolicy(config) } }
+                launch {
+                    settingsRepository.voiceAlerts.collect { config ->
+                        policy = VoiceAlertPolicy(config)
+                        // Muting cuts off an alert that is still playing, like in navigation apps.
+                        if (!config.enabled) announcer.silence()
+                    }
+                }
                 settingsRepository.unitSystem.collect { units ->
                     unitSystem = units
                     announcer.unitSystem = units
