@@ -72,11 +72,33 @@ class PhotonResponseTest {
 
     @Test
     fun `query is encoded and the location bias stays weak`() {
-        val url = photonUrl(" Gelsenkirchen Hbf ", near = GeoPoint(51.5, 7.1), language = "de")
+        val url = photonUrl(" Gelsenkirchen Hbf ", near = GeoPoint(51.5, 7.1), language = "de", citiesOnly = false)
 
         assertTrue(url.startsWith("https://photon.komoot.io/api/?q=Gelsenkirchen+Hbf&"))
         assertTrue("lat=51.5&lon=7.1" in url)
         assertTrue("location_bias_scale=0.2" in url)
-        assertFalse("lat=" in photonUrl("bre", near = null, language = "de"))
+        assertFalse("lat=" in photonUrl("bre", near = null, language = "de", citiesOnly = false))
+    }
+
+    @Test
+    fun `city query asks for cities only`() {
+        val url = photonUrl("bre", near = null, language = "de", citiesOnly = true)
+
+        assertTrue("osm_tag=place:city" in url)
+    }
+
+    @Test
+    fun `matching cities go on top, unrelated fuzzy cities are dropped`() {
+        fun place(name: String) = PlaceSuggestion(name = name, point = GeoPoint(53.0, 8.8))
+        val bremen = place("Bremen")
+
+        val merged = mergeSuggestions(
+            query = "bre",
+            cities = listOf(bremen, place("Breslau"), place("Gelsenkirchen")),
+            general = listOf(place("Bre"), bremen, place("BRE")),
+            max = 6,
+        )
+
+        assertEquals(listOf("Bremen", "Breslau", "Bre", "BRE"), merged.map { it.name })
     }
 }

@@ -240,13 +240,13 @@ class PlannerViewModelTest {
     }
 
     @Test
-    fun `choosing a place closes the search and fits the map to it`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `choosing a place closes the search and centers the map on it`() = runTest(mainDispatcherRule.dispatcher) {
         viewModel.onAction(PlannerAction.OpenSearch)
 
         viewModel.onAction(PlannerAction.PlaceSelected(bremen))
 
         assertNull(state.search)
-        assertEquals(bremen.bounds, (state.cameraFocus as CameraFocus.Bounds).points)
+        assertEquals(bremen.point, (state.cameraFocus as CameraFocus.Point).target)
         assertEquals(PlannerStep.PLACE_START, state.step)
     }
 

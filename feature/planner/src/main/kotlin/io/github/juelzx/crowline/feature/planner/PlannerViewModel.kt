@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.cos
+import kotlin.math.log2
+import kotlin.math.max
 
 /** What the planner asks of the user next. */
 enum class PlannerStep { PLACE_START, PLACE_END, REVIEW }
@@ -186,11 +189,7 @@ class PlannerViewModel @Inject constructor(
     private fun onPlaceSelected(place: PlaceSuggestion) {
         searchJob?.cancel()
         cameraRequests++
-        val focus = if (place.bounds.size >= 2) {
-            CameraFocus.Bounds(place.bounds, cameraRequests)
-        } else {
-            CameraFocus.Point(place.point, PlaceZoom, cameraRequests)
-        }
+        val focus = CameraFocus.Point(place.point, zoomFor(place), cameraRequests)
         _uiState.update { it.copy(search = null, cameraFocus = focus) }
     }
 
@@ -277,9 +276,30 @@ class PlannerViewModel @Inject constructor(
         const val OverviewZoom = 4.5
         const val LocatedZoom = 15.0
 
-        /** For places without an area, such as an address or a landmark. */
-        const val PlaceZoom = 16.0
         const val SEARCH_DEBOUNCE_MILLIS = 350L
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
+
+/**
+ * Zoom that shows roughly the area of [place], always centered on the place itself: OSM areas can
+ * be far larger than what people mean (the city of Bremen's area includes Bremerhaven), so they
+ * only set the zoom, within the range of a town to a street.
+ */
+internal fun zoomFor(place: PlaceSuggestion): Double {
+    if (place.bounds.size < 2) return PlaceZoom
+    val latitudes = place.bounds.map { it.latitude }
+    val longitudes = place.bounds.map { it.longitude }
+    val latSpan = latitudes.max() - latitudes.min()
+    val lonSpan = (longitudes.max() - longitudes.min()) * cos(Math.toRadians(place.point.latitude))
+    val span = max(latSpan, lonSpan).coerceAtLeast(MinSpanDegrees)
+    return log2(VisibleDegreesAtZoomZero / span).coerceIn(MinPlaceZoom, PlaceZoom)
+}
+
+/** For places without an area, such as an address or a landmark; also the closest zoom. */
+private const val PlaceZoom = 16.0
+private const val MinPlaceZoom = 10.0
+private const val MinSpanDegrees = 1e-4
+
+/** Degrees across a phone-wide map (~400 dp of 256 dp tiles) at zoom 0, with some margin. */
+private const val VisibleDegreesAtZoomZero = 360.0 * 400 / 256 / 1.5
