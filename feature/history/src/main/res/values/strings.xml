@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_history_title">Missions</string>
+    <string name="feature_history_title">My lines</string>
+    <string name="feature_history_section_missions">Missions</string>
+    <string name="feature_history_section_routes">Routes</string>
     <string name="feature_history_back">Back</string>
     <string name="feature_history_empty">No missions here yet. Draw your first line!</string>
     <string name="feature_history_new_line">New line</string>
@@ -40,4 +42,18 @@
     <string name="feature_history_delete_confirm">Delete</string>
     <string name="feature_history_delete_dismiss">Cancel</string>
     <string name="feature_history_delete_hint">Long-press a mission to delete it.</string>
+
+    <string name="feature_history_routes_empty">No saved routes yet. Set A and B on the map and tap Save to keep a line for later.</string>
+    <string name="feature_history_route_meta">Saved %1$s · %2$s</string>
+    <plurals name="feature_history_route_attempts">
+        <item quantity="one">%d attempt</item>
+        <item quantity="other">%d attempts</item>
+    </plurals>
+    <string name="feature_history_route_not_walked">Not walked yet</string>
+    <string name="feature_history_route_open">Show on map →</string>
+    <string name="feature_history_route_remove">Remove route</string>
+    <string name="feature_history_route_remove_title">Remove route?</string>
+    <string name="feature_history_route_remove_text">The route disappears from your saved routes. Missions already walked on it stay in the list.</string>
+    <string name="feature_history_route_remove_confirm">Remove</string>
+    <string name="feature_history_routes_hint">Long-press a route to remove it.</string>
 </resources>

@@ -3,6 +3,7 @@ package io.github.juelzx.crowline.feature.planner
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
+import io.github.juelzx.crowline.core.domain.usecase.SaveRouteUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
@@ -22,6 +23,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -60,6 +62,8 @@ class PlannerViewModelTest {
             createLineMission = CreateLineMissionUseCase(routes, missions),
             trackingController = tracking,
             placeSearch = placeSearch,
+            saveRouteUseCase = SaveRouteUseCase(routes),
+            routeRepository = routes,
         )
     }
 
@@ -258,5 +262,72 @@ class PlannerViewModelTest {
 
         assertNull(state.search)
         assertNull(state.start)
+    }
+
+    @Test
+    fun `saving keeps the line on the map without starting it`() {
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.NameChanged("Sonntagslinie"))
+
+        viewModel.onAction(PlannerAction.SaveRoute)
+
+        val route = routes.current.single()
+        assertTrue(route.saved)
+        assertEquals("Sonntagslinie", route.name)
+        assertEquals("Stadtpark → Alte Brücke", route.placeLabel)
+        assertTrue(missions.current.isEmpty())
+        assertEquals(PlannerStep.REVIEW, state.step)
+        assertTrue(state.isSaved)
+    }
+
+    @Test
+    fun `renaming a saved line makes it savable again and updates the same route`() {
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.SaveRoute)
+
+        viewModel.onAction(PlannerAction.NameChanged("Neu"))
+        assertFalse(state.isSaved)
+        viewModel.onAction(PlannerAction.SaveRoute)
+
+        assertEquals(listOf("Neu"), routes.current.map { it.name })
+        assertTrue(state.isSaved)
+    }
+
+    @Test
+    fun `moving the line after saving leaves it unsaved`() {
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.SaveRoute)
+
+        tap(c)
+
+        assertNull(state.savedRouteId)
+        assertFalse(state.isSaved)
+    }
+
+    @Test
+    fun `an opened saved route is shown and walked on the same route`() {
+        val routeId = routes.current.size.toLong() + 1
+        tap(a)
+        tap(b)
+        viewModel.onAction(PlannerAction.NameChanged("Sonntagslinie"))
+        viewModel.onAction(PlannerAction.SaveRoute)
+        viewModel.onAction(PlannerAction.ResetLine)
+
+        viewModel.onAction(PlannerAction.OpenRoute(routeId))
+
+        assertEquals(a, state.start)
+        assertEquals(b, state.end)
+        assertEquals("Sonntagslinie", state.name)
+        assertEquals(PlaceLabelState.Resolved("Stadtpark → Alte Brücke"), state.place)
+        assertTrue(state.isSaved)
+        assertEquals(listOf(a, b), (state.cameraFocus as CameraFocus.Bounds).points)
+
+        viewModel.onAction(PlannerAction.StartMission)
+
+        assertEquals(1, routes.current.size)
+        assertEquals(routeId, missions.get(state.createdMissionId!!).routeId)
     }
 }

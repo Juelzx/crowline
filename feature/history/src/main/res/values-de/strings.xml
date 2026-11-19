@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_history_title">Missionen</string>
+    <string name="feature_history_title">Meine Linien</string>
+    <string name="feature_history_section_missions">Missionen</string>
+    <string name="feature_history_section_routes">Routen</string>
     <string name="feature_history_back">Zurück</string>
     <string name="feature_history_empty">Hier gibt es noch keine Missionen. Zieh deine erste Linie!</string>
     <string name="feature_history_new_line">Neue Linie</string>
@@ -39,4 +41,18 @@
     <string name="feature_history_delete_confirm">Löschen</string>
     <string name="feature_history_delete_dismiss">Abbrechen</string>
     <string name="feature_history_delete_hint">Lange drücken, um eine Mission zu löschen.</string>
+
+    <string name="feature_history_routes_empty">Noch keine Routen gespeichert. Setze A und B auf der Karte und tippe auf „Speichern“, um eine Linie für später aufzuheben.</string>
+    <string name="feature_history_route_meta">Gespeichert %1$s · %2$s</string>
+    <plurals name="feature_history_route_attempts">
+        <item quantity="one">%d Versuch</item>
+        <item quantity="other">%d Versuche</item>
+    </plurals>
+    <string name="feature_history_route_not_walked">Noch nicht gelaufen</string>
+    <string name="feature_history_route_open">Auf der Karte zeigen →</string>
+    <string name="feature_history_route_remove">Route entfernen</string>
+    <string name="feature_history_route_remove_title">Route entfernen?</string>
+    <string name="feature_history_route_remove_text">Die Route verschwindet aus deinen gespeicherten Routen. Bereits gelaufene Missionen bleiben in der Liste.</string>
+    <string name="feature_history_route_remove_confirm">Entfernen</string>
+    <string name="feature_history_routes_hint">Lange drücken, um eine Route zu entfernen.</string>
 </resources>

@@ -7,10 +7,12 @@ import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
 import io.github.juelzx.crowline.core.domain.location.PlaceSearch
+import io.github.juelzx.crowline.core.domain.repository.RouteRepository
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
+import io.github.juelzx.crowline.core.domain.usecase.SaveRouteUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.PlaceSuggestion
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -73,7 +76,23 @@ data class PlannerUiState(
     val createdMissionId: Long? = null,
     /** `null` while the search bar is closed. */
     val search: PlaceSearchState? = null,
+    /** The saved route this line is, or `null` for a line that is not saved (yet). */
+    val savedRouteId: Long? = null,
+    /** Name the saved route has; a different [name] can be saved again. */
+    val savedName: String? = null,
+    val isSaving: Boolean = false,
 ) {
+    /** Nothing left to save: the line is saved under its current name. */
+    val isSaved: Boolean
+        get() = savedRouteId != null && savedName == name.trim()
+
+    val canSave: Boolean
+        get() = !isBusy && !isSaved
+
+    /** Saving or creating the mission; the line must not change meanwhile. */
+    val isBusy: Boolean
+        get() = isSaving || isCreatingMission
+
     val step: PlannerStep
         get() = when {
             start == null -> PlannerStep.PLACE_START
@@ -91,6 +110,12 @@ sealed interface PlannerAction {
     data object ResetLine : PlannerAction
 
     data object StartMission : PlannerAction
+
+    /** Keeps the line among the saved routes without starting it. */
+    data object SaveRoute : PlannerAction
+
+    /** Shows a saved route on the map, ready to start or rename. */
+    data class OpenRoute(val routeId: Long) : PlannerAction
 
     /** Location permission is available: show and center on the user's position. */
     data object LocateMe : PlannerAction
@@ -115,6 +140,8 @@ class PlannerViewModel @Inject constructor(
     private val createLineMission: CreateLineMissionUseCase,
     trackingController: TrackingController,
     private val placeSearch: PlaceSearch,
+    private val saveRouteUseCase: SaveRouteUseCase,
+    private val routeRepository: RouteRepository,
 ) : ViewModel() {
 
     private var cameraRequests = 0L
@@ -141,12 +168,23 @@ class PlannerViewModel @Inject constructor(
             is PlannerAction.NameChanged -> _uiState.update { it.copy(name = action.name) }
             PlannerAction.ResetLine -> resetLine(newStart = null)
             PlannerAction.StartMission -> startMission()
+            PlannerAction.SaveRoute -> saveRoute()
+            is PlannerAction.OpenRoute -> openRoute(action.routeId)
             PlannerAction.LocateMe -> locateMe()
-            PlannerAction.MissionOpened -> onMissionOpened()
+            // The line now lives in its mission; back on the planner the user starts with a clean map.
+            PlannerAction.MissionOpened -> {
+                resetLine(newStart = null)
+                _uiState.update { it.copy(name = "", createdMissionId = null) }
+            }
             PlannerAction.OpenSearch -> _uiState.update { it.copy(search = it.search ?: PlaceSearchState()) }
             PlannerAction.CloseSearch -> closeSearch()
             is PlannerAction.SearchQueryChanged -> onSearchQueryChanged(action.query)
-            is PlannerAction.PlaceSelected -> onPlaceSelected(action.place)
+            is PlannerAction.PlaceSelected -> {
+                searchJob?.cancel()
+                cameraRequests++
+                val focus = CameraFocus.Point(action.place.point, zoomFor(action.place), cameraRequests)
+                _uiState.update { it.copy(search = null, cameraFocus = focus) }
+            }
         }
     }
 
@@ -186,22 +224,9 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
-    private fun onPlaceSelected(place: PlaceSuggestion) {
-        searchJob?.cancel()
-        cameraRequests++
-        val focus = CameraFocus.Point(place.point, zoomFor(place), cameraRequests)
-        _uiState.update { it.copy(search = null, cameraFocus = focus) }
-    }
-
-    /** The line now lives in its mission; back on the planner the user starts with a clean map. */
-    private fun onMissionOpened() {
-        resetLine(newStart = null)
-        _uiState.update { it.copy(name = "", createdMissionId = null) }
-    }
-
     private fun onMapTapped(point: GeoPoint) {
         val state = _uiState.value
-        if (state.isCreatingMission) return
+        if (state.isBusy) return
         // A tap next to the open suggestions only dismisses them; it must not set A by accident.
         if (state.search != null) {
             closeSearch()
@@ -216,7 +241,9 @@ class PlannerViewModel @Inject constructor(
 
     private fun resetLine(newStart: GeoPoint?) {
         placeJob?.cancel()
-        _uiState.update { it.copy(start = newStart, end = null, line = null, place = null) }
+        _uiState.update {
+            it.copy(start = newStart, end = null, line = null, place = null, savedRouteId = null, savedName = null)
+        }
     }
 
     private fun setEnd(start: GeoPoint, end: GeoPoint) {
@@ -226,6 +253,8 @@ class PlannerViewModel @Inject constructor(
                 end = end,
                 line = LineSummary(line.lengthMeters, line.bearingDegrees),
                 place = PlaceLabelState.Loading,
+                savedRouteId = null,
+                savedName = null,
             )
         }
         placeJob?.cancel()
@@ -245,15 +274,53 @@ class PlannerViewModel @Inject constructor(
         val state = _uiState.value
         val start = state.start
         val end = state.end
-        if (start == null || end == null || state.isCreatingMission) return
+        if (start == null || end == null || state.isBusy) return
 
         _uiState.update { it.copy(isCreatingMission = true) }
         viewModelScope.launch {
             // Store the place label with the route; give an in-flight lookup the chance to finish.
             placeJob?.join()
             val placeLabel = (_uiState.value.place as? PlaceLabelState.Resolved)?.label
-            val missionId = createLineMission(state.name, start, end, placeLabel)
+            val missionId = createLineMission(state.name, start, end, placeLabel, routeId = state.savedRouteId)
             _uiState.update { it.copy(isCreatingMission = false, createdMissionId = missionId) }
+        }
+    }
+
+    private fun saveRoute() {
+        val state = _uiState.value
+        val start = state.start
+        val end = state.end
+        if (start == null || end == null || !state.canSave) return
+
+        _uiState.update { it.copy(isSaving = true) }
+        viewModelScope.launch {
+            placeJob?.join()
+            val placeLabel = (_uiState.value.place as? PlaceLabelState.Resolved)?.label
+            val routeId = saveRouteUseCase(state.savedRouteId, state.name, start, end, placeLabel)
+            _uiState.update { it.copy(isSaving = false, savedRouteId = routeId, savedName = state.name.trim()) }
+        }
+    }
+
+    private fun openRoute(routeId: Long) {
+        viewModelScope.launch {
+            val route = routeRepository.observeRoute(routeId).first() ?: return@launch
+            placeJob?.cancel()
+            searchJob?.cancel()
+            cameraRequests++
+            val line = StraightLine(route.start, route.end)
+            _uiState.update {
+                it.copy(
+                    start = route.start,
+                    end = route.end,
+                    line = LineSummary(line.lengthMeters, line.bearingDegrees),
+                    name = route.name,
+                    place = PlaceLabelState.Resolved(route.placeLabel),
+                    search = null,
+                    savedRouteId = route.id.takeIf { route.saved },
+                    savedName = route.name.takeIf { route.saved },
+                    cameraFocus = CameraFocus.Bounds(listOf(route.start, route.end), cameraRequests),
+                )
+            }
         }
     }
 

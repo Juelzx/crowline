@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="feature_planner_open_history">Missionen</string>
+    <string name="feature_planner_open_history">Missionen und gespeicherte Routen</string>
     <string name="feature_planner_locate_me">Mein Standort</string>
     <string name="feature_planner_location_off">Der Standort ist ausgeschaltet.</string>
     <string name="feature_planner_turn_on">Einschalten</string>
@@ -25,6 +25,8 @@
     <string name="feature_planner_radius">Zielradius</string>
     <string name="feature_planner_reset">Neu setzen</string>
     <string name="feature_planner_start_mission">Mission starten</string>
+    <string name="feature_planner_save">Speichern</string>
+    <string name="feature_planner_saved">Gespeichert</string>
     <string-array name="feature_planner_compass_points">
         <item>N</item>
         <item>NNO</item>

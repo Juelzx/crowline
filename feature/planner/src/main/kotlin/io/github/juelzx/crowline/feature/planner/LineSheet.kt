@@ -2,6 +2,7 @@ package io.github.juelzx.crowline.feature.planner
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,7 +62,7 @@ internal fun LineSheet(
             )
             uiState.start?.let { start -> PlaceRow(place = uiState.place, start = start) }
             uiState.line?.let { line -> LineStats(line) }
-            SheetButtons(isCreatingMission = uiState.isCreatingMission, onAction = onAction)
+            SheetButtons(uiState = uiState, onAction = onAction)
         }
     }
 }
@@ -139,26 +141,36 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
+/** Discard (icon only, so the labels of the other two fit on one line), save and start. */
 @Composable
-private fun SheetButtons(isCreatingMission: Boolean, onAction: (PlannerAction) -> Unit, modifier: Modifier = Modifier) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = modifier) {
-        OutlinedButton(
+private fun SheetButtons(uiState: PlannerUiState, onAction: (PlannerAction) -> Unit, modifier: Modifier = Modifier) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
+        OutlinedIconButton(
             onClick = { onAction(PlannerAction.ResetLine) },
-            enabled = !isCreatingMission,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
+            enabled = !uiState.isBusy,
+            modifier = Modifier.size(52.dp),
         ) {
-            Text(stringResource(R.string.feature_planner_reset))
+            Icon(
+                painter = painterResource(CrowlineIcons.Close),
+                contentDescription = stringResource(R.string.feature_planner_reset),
+            )
         }
+        SaveButton(
+            uiState = uiState,
+            onClick = { onAction(PlannerAction.SaveRoute) },
+            modifier = Modifier
+                .weight(1.1f)
+                .height(52.dp),
+        )
         Button(
             onClick = { onAction(PlannerAction.StartMission) },
-            enabled = !isCreatingMission,
+            enabled = !uiState.isBusy,
+            contentPadding = CompactButtonPadding,
             modifier = Modifier
-                .weight(2f)
+                .weight(1.4f)
                 .height(52.dp),
         ) {
-            if (isCreatingMission) {
+            if (uiState.isCreatingMission) {
                 CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
             } else {
                 Icon(
@@ -172,3 +184,33 @@ private fun SheetButtons(isCreatingMission: Boolean, onAction: (PlannerAction) -
         }
     }
 }
+
+/** Shows "saved" once nothing is left to save; renaming a saved route makes it savable again. */
+@Composable
+private fun SaveButton(uiState: PlannerUiState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = uiState.canSave,
+        contentPadding = CompactButtonPadding,
+        modifier = modifier,
+    ) {
+        if (uiState.isSaving) {
+            CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+        } else {
+            Icon(
+                painter = painterResource(if (uiState.isSaved) CrowlineIcons.Check else CrowlineIcons.Bookmark),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(
+                    if (uiState.isSaved) R.string.feature_planner_saved else R.string.feature_planner_save,
+                ),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+private val CompactButtonPadding = PaddingValues(horizontal = 12.dp)

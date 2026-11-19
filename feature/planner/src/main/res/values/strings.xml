@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="feature_planner_app_name" translatable="false">Crowline</string>
-    <string name="feature_planner_open_history">Missions</string>
+    <string name="feature_planner_open_history">Missions and saved routes</string>
     <string name="feature_planner_locate_me">My location</string>
     <string name="feature_planner_location_off">Location is turned off.</string>
     <string name="feature_planner_turn_on">Turn on</string>
@@ -28,6 +28,8 @@
     <string name="feature_planner_bearing_value" translatable="false">%1$d° %2$s</string>
     <string name="feature_planner_reset">Reset</string>
     <string name="feature_planner_start_mission">Start mission</string>
+    <string name="feature_planner_save">Save</string>
+    <string name="feature_planner_saved">Saved</string>
     <!-- 16-wind compass rose starting at north, clockwise. -->
     <string-array name="feature_planner_compass_points">
         <item>N</item>

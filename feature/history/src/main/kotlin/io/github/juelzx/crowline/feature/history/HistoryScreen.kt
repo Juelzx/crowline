@@ -21,7 +21,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +63,7 @@ internal fun HistoryRoute(
     onOpenMission: (missionId: Long) -> Unit,
     onOpenResult: (missionId: Long) -> Unit,
     onNewLine: () -> Unit,
+    onOpenRoute: (routeId: Long) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,6 +76,9 @@ internal fun HistoryRoute(
         onBack = onBack,
         onNewLine = onNewLine,
         onDelete = viewModel::delete,
+        onSection = viewModel::setSection,
+        onOpenRoute = onOpenRoute,
+        onRemoveRoute = viewModel::removeRoute,
     )
 }
 
@@ -84,18 +91,10 @@ internal fun HistoryScreen(
     onNewLine: () -> Unit,
     onDelete: (missionId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onSection: (HistorySection) -> Unit = {},
+    onOpenRoute: (routeId: Long) -> Unit = {},
+    onRemoveRoute: (routeId: Long) -> Unit = {},
 ) {
-    var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
-    pendingDelete?.let { missionId ->
-        DeleteMissionDialog(
-            onConfirm = {
-                pendingDelete = null
-                onDelete(missionId)
-            },
-            onDismiss = { pendingDelete = null },
-        )
-    }
-
     Column(modifier = modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(8.dp)) {
             IconButton(onClick = onBack) {
@@ -110,47 +109,16 @@ internal fun HistoryScreen(
                 fontWeight = FontWeight.Bold,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
-            HistoryFilter.entries.forEach { filter ->
-                FilterChip(
-                    selected = filter == uiState.filter,
-                    onClick = { onFilter(filter) },
-                    label = { Text(filter.label()) },
-                )
-            }
-        }
+        SectionTabs(selected = uiState.section, onSelect = onSection)
         Box(modifier = Modifier.weight(1f)) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                uiState.visibleItems.isEmpty() -> Text(
-                    text = stringResource(R.string.feature_history_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(32.dp),
+                uiState.section == HistorySection.ROUTES -> SavedRoutesList(
+                    routes = uiState.routes,
+                    onOpen = onOpenRoute,
+                    onRemove = onRemoveRoute,
                 )
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(uiState.visibleItems, key = { it.mission.id }) { item ->
-                        MissionCard(
-                            item = item,
-                            onClick = { onOpen(item) },
-                            onLongClick = { pendingDelete = item.mission.id },
-                        )
-                    }
-                    item {
-                        Text(
-                            text = stringResource(R.string.feature_history_delete_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
+                else -> MissionList(uiState = uiState, onFilter = onFilter, onOpen = onOpen, onDelete = onDelete)
             }
         }
         Button(
@@ -161,6 +129,97 @@ internal fun HistoryScreen(
                 .height(54.dp),
         ) {
             Text(stringResource(R.string.feature_history_new_line), fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun SectionTabs(selected: HistorySection, onSelect: (HistorySection) -> Unit) {
+    PrimaryTabRow(selectedTabIndex = selected.ordinal, containerColor = Color.Transparent) {
+        HistorySection.entries.forEach { section ->
+            Tab(
+                selected = section == selected,
+                onClick = { onSelect(section) },
+                text = {
+                    Text(
+                        text = stringResource(
+                            when (section) {
+                                HistorySection.MISSIONS -> R.string.feature_history_section_missions
+                                HistorySection.ROUTES -> R.string.feature_history_section_routes
+                            },
+                        ),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MissionList(
+    uiState: HistoryUiState,
+    onFilter: (HistoryFilter) -> Unit,
+    onOpen: (MissionListItem) -> Unit,
+    onDelete: (missionId: Long) -> Unit,
+) {
+    var pendingDelete by rememberSaveable { mutableStateOf<Long?>(null) }
+    pendingDelete?.let { missionId ->
+        DeleteMissionDialog(
+            onConfirm = {
+                pendingDelete = null
+                onDelete(missionId)
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        ) {
+            HistoryFilter.entries.forEach { filter ->
+                FilterChip(
+                    selected = filter == uiState.filter,
+                    onClick = { onFilter(filter) },
+                    label = { Text(filter.label()) },
+                )
+            }
+        }
+        if (uiState.visibleItems.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Text(
+                    text = stringResource(R.string.feature_history_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(32.dp),
+                )
+            }
+            return@Column
+        }
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(uiState.visibleItems, key = { it.mission.id }) { item ->
+                MissionCard(
+                    item = item,
+                    onClick = { onOpen(item) },
+                    onLongClick = { pendingDelete = item.mission.id },
+                )
+            }
+            item {
+                Text(
+                    text = stringResource(R.string.feature_history_delete_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }

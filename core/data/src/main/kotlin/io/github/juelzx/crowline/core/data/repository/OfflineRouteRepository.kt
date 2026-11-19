@@ -23,7 +23,13 @@ internal class OfflineRouteRepository @Inject constructor(
     override fun observeRoute(id: Long): Flow<Route?> =
         routeDao.observeById(id).map { it?.asExternalModel() }
 
-    override suspend fun createRoute(name: String, start: GeoPoint, end: GeoPoint, placeLabel: String?): Long =
+    override suspend fun createRoute(
+        name: String,
+        start: GeoPoint,
+        end: GeoPoint,
+        placeLabel: String?,
+        saved: Boolean,
+    ): Long =
         saveRoute(
             Route(
                 name = name,
@@ -31,6 +37,7 @@ internal class OfflineRouteRepository @Inject constructor(
                 end = end,
                 createdAtMillis = clock.nowMillis(),
                 placeLabel = placeLabel,
+                saved = saved,
             ),
         )
 

@@ -21,6 +21,8 @@ class FakeMissionRepository : MissionRepository {
 
     fun get(id: Long): Mission = missions.value.getValue(id)
 
+    val current: List<Mission> get() = missions.value.values.toList()
+
     override fun observeMissions(): Flow<List<Mission>> = missions.map { it.values.toList() }
 
     override fun observeMission(id: Long): Flow<Mission?> = missions.map { it[id] }

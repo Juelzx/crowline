@@ -17,6 +17,7 @@ fun EntryProviderScope<NavKey>.historyEntry(
     onOpenMission: (missionId: Long) -> Unit,
     onOpenResult: (missionId: Long) -> Unit,
     onNewLine: () -> Unit,
+    onOpenRoute: (routeId: Long) -> Unit,
 ) {
     entry<HistoryNavKey> {
         HistoryRoute(
@@ -24,6 +25,7 @@ fun EntryProviderScope<NavKey>.historyEntry(
             onOpenMission = onOpenMission,
             onOpenResult = onOpenResult,
             onNewLine = onNewLine,
+            onOpenRoute = onOpenRoute,
         )
     }
 }

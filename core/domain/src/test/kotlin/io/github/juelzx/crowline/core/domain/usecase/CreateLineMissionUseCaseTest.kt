@@ -6,6 +6,8 @@ import io.github.juelzx.crowline.core.testing.FakeMissionRepository
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CreateLineMissionUseCaseTest {
@@ -27,10 +29,23 @@ class CreateLineMissionUseCaseTest {
         assertEquals(a, route.start)
         assertEquals(b, route.end)
         assertEquals(1_000L, route.createdAtMillis)
+        assertFalse(route.saved)
 
         val mission = missions.get(missionId)
         assertEquals(route.id, mission.routeId)
         assertEquals(MissionStatus.PLANNED, mission.status)
+    }
+
+    @Test
+    fun `a saved route is reused and renamed`() = runTest {
+        val routeId = routes.createRoute(name = "Alt", start = a, end = b, placeLabel = null, saved = true)
+
+        val missionId = createLineMission(name = "Neu", start = a, end = b, placeLabel = null, routeId = routeId)
+
+        val route = routes.current.single()
+        assertEquals("Neu", route.name)
+        assertTrue(route.saved)
+        assertEquals(routeId, missions.get(missionId).routeId)
     }
 
     @Test(expected = IllegalArgumentException::class)

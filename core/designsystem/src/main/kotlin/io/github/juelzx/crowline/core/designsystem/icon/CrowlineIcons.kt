@@ -10,6 +10,10 @@ object CrowlineIcons {
 
     @DrawableRes val Back: Int = R.drawable.crowline_ic_back
 
+    @DrawableRes val Bookmark: Int = R.drawable.crowline_ic_bookmark
+
+    @DrawableRes val Check: Int = R.drawable.crowline_ic_check
+
     @DrawableRes val Close: Int = R.drawable.crowline_ic_close
 
     @DrawableRes val Delete: Int = R.drawable.crowline_ic_delete

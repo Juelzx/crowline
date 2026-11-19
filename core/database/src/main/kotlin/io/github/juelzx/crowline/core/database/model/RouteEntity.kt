@@ -16,6 +16,7 @@ data class RouteEntity(
     @ColumnInfo(name = "end_lng") val endLng: Double,
     @ColumnInfo(name = "created_at") val createdAtMillis: Long,
     @ColumnInfo(name = "place_label") val placeLabel: String? = null,
+    @ColumnInfo(name = "saved", defaultValue = "0") val saved: Boolean = false,
 )
 
 fun RouteEntity.asExternalModel() = Route(
@@ -25,6 +26,7 @@ fun RouteEntity.asExternalModel() = Route(
     end = GeoPoint(endLat, endLng),
     createdAtMillis = createdAtMillis,
     placeLabel = placeLabel,
+    saved = saved,
 )
 
 fun Route.asEntity() = RouteEntity(
@@ -36,4 +38,5 @@ fun Route.asEntity() = RouteEntity(
     endLng = end.longitude,
     createdAtMillis = createdAtMillis,
     placeLabel = placeLabel,
+    saved = saved,
 )

@@ -22,9 +22,22 @@ class FakeRouteRepository(
 
     override fun observeRoute(id: Long): Flow<Route?> = routes.map { list -> list.find { it.id == id } }
 
-    override suspend fun createRoute(name: String, start: GeoPoint, end: GeoPoint, placeLabel: String?): Long =
+    override suspend fun createRoute(
+        name: String,
+        start: GeoPoint,
+        end: GeoPoint,
+        placeLabel: String?,
+        saved: Boolean,
+    ): Long =
         saveRoute(
-            Route(name = name, start = start, end = end, createdAtMillis = nowMillis(), placeLabel = placeLabel),
+            Route(
+                name = name,
+                start = start,
+                end = end,
+                createdAtMillis = nowMillis(),
+                placeLabel = placeLabel,
+                saved = saved,
+            ),
         )
 
     override suspend fun saveRoute(route: Route): Long {

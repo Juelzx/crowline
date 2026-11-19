@@ -58,6 +58,7 @@ private val LocationPermissions = arrayOf(
 
 @Composable
 internal fun PlannerRoute(
+    routeId: Long?,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onMissionCreated: (missionId: Long) -> Unit,
@@ -81,12 +82,13 @@ internal fun PlannerRoute(
         }
     }
 
-    // Center on the user once per screen instance, not again after configuration changes.
-    var initialLocateDone by rememberSaveable { mutableStateOf(false) }
+    // Once per screen instance, not again after configuration changes: show the saved route the
+    // planner was opened with, or else center on the user.
+    var initialFocusDone by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (!initialLocateDone) {
-            initialLocateDone = true
-            locateMe()
+        if (!initialFocusDone) {
+            initialFocusDone = true
+            if (routeId != null) viewModel.onAction(PlannerAction.OpenRoute(routeId)) else locateMe()
         }
     }
 

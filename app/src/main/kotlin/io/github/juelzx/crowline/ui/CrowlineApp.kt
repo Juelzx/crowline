@@ -43,8 +43,8 @@ fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier, run
     // The branch is fixed for the lifetime of the activity; a restored stack ignores these keys.
     val backStack = when {
         startWithOnboarding -> rememberNavBackStack(OnboardingNavKey)
-        runningMissionId != null -> rememberNavBackStack(PlannerNavKey, MissionNavKey(runningMissionId))
-        else -> rememberNavBackStack(PlannerNavKey)
+        runningMissionId != null -> rememberNavBackStack(PlannerNavKey(), MissionNavKey(runningMissionId))
+        else -> rememberNavBackStack(PlannerNavKey())
     }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -74,6 +74,10 @@ fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier, run
                     onOpenMission = { missionId -> backStack.add(MissionNavKey(missionId)) },
                     onOpenResult = { missionId -> backStack.add(MissionResultNavKey(missionId)) },
                     onNewLine = { backStack.popToRoot() },
+                    // A new planner instance shows the route; the line drawn before is replaced anyway.
+                    onOpenRoute = { routeId ->
+                        backStack.resetTo(PlannerNavKey(routeId, request = System.nanoTime()))
+                    },
                 )
                 missionResultEntry(
                     onBack = { backStack.removeLastOrNull() },
@@ -87,7 +91,7 @@ fun CrowlineApp(startWithOnboarding: Boolean, modifier: Modifier = Modifier, run
                 )
                 onboardingEntries(
                     // Accepted: the map replaces the notice, so back does not return to it.
-                    onAccepted = { backStack.replaceTop(PlannerNavKey) },
+                    onAccepted = { backStack.replaceTop(PlannerNavKey()) },
                     onCloseSafetyNotice = { backStack.removeLastOrNull() },
                 )
             },
@@ -123,6 +127,12 @@ private fun NavBackStack<NavKey>.replaceTop(key: NavKey) {
 /** Back to the planner, which is always the first entry. */
 private fun NavBackStack<NavKey>.popToRoot() {
     while (size > 1) removeLastOrNull()
+}
+
+/** Leaves only [key] on the stack. */
+private fun NavBackStack<NavKey>.resetTo(key: NavKey) {
+    clear()
+    add(key)
 }
 
 /** Returns to [key] if it is already on the stack, otherwise opens it. */

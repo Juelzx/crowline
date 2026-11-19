@@ -10,7 +10,13 @@ interface RouteRepository {
     fun observeRoute(id: Long): Flow<Route?>
 
     /** Stores a new route stamped with the current time and returns its id. */
-    suspend fun createRoute(name: String, start: GeoPoint, end: GeoPoint, placeLabel: String?): Long
+    suspend fun createRoute(
+        name: String,
+        start: GeoPoint,
+        end: GeoPoint,
+        placeLabel: String?,
+        saved: Boolean = false,
+    ): Long
 
     /** Inserts or updates [route] and returns its id. */
     suspend fun saveRoute(route: Route): Long
