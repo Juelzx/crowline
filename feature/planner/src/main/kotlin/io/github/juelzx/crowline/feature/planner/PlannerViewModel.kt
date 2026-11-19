@@ -6,13 +6,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.juelzx.crowline.core.domain.geo.StraightLine
 import io.github.juelzx.crowline.core.domain.location.LocationSettings
 import io.github.juelzx.crowline.core.domain.location.LocationTracker
+import io.github.juelzx.crowline.core.domain.location.PlaceSearch
 import io.github.juelzx.crowline.core.domain.tracking.TrackingController
 import io.github.juelzx.crowline.core.domain.tracking.TrackingStatus
 import io.github.juelzx.crowline.core.domain.usecase.CreateLineMissionUseCase
 import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
+import io.github.juelzx.crowline.core.model.PlaceSuggestion
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,6 +41,22 @@ sealed interface PlaceLabelState {
     data class Resolved(val label: String?) : PlaceLabelState
 }
 
+/** The place search while it is open. */
+data class PlaceSearchState(
+    val query: String = "",
+    val results: List<PlaceSuggestion> = emptyList(),
+    val isLoading: Boolean = false,
+    /** The last search could not reach the service; differs from "nothing found". */
+    val failed: Boolean = false,
+) {
+    /** Too short queries are not sent, so "nothing found" must not show for them. */
+    val isSearchable: Boolean get() = query.trim().length >= MIN_QUERY_LENGTH
+
+    internal companion object {
+        const val MIN_QUERY_LENGTH = 2
+    }
+}
+
 data class PlannerUiState(
     val start: GeoPoint? = null,
     val end: GeoPoint? = null,
@@ -49,6 +68,8 @@ data class PlannerUiState(
     val isCreatingMission: Boolean = false,
     /** Set once the mission exists; the UI navigates and reports back with [PlannerAction.MissionOpened]. */
     val createdMissionId: Long? = null,
+    /** `null` while the search bar is closed. */
+    val search: PlaceSearchState? = null,
 ) {
     val step: PlannerStep
         get() = when {
@@ -72,6 +93,15 @@ sealed interface PlannerAction {
     data object LocateMe : PlannerAction
 
     data object MissionOpened : PlannerAction
+
+    data object OpenSearch : PlannerAction
+
+    data object CloseSearch : PlannerAction
+
+    data class SearchQueryChanged(val query: String) : PlannerAction
+
+    /** Moves the map to the place; the user then sets A and B there as usual. */
+    data class PlaceSelected(val place: PlaceSuggestion) : PlannerAction
 }
 
 @HiltViewModel
@@ -81,10 +111,12 @@ class PlannerViewModel @Inject constructor(
     private val resolvePlaceLabel: ResolvePlaceLabelUseCase,
     private val createLineMission: CreateLineMissionUseCase,
     trackingController: TrackingController,
+    private val placeSearch: PlaceSearch,
 ) : ViewModel() {
 
     private var cameraRequests = 0L
     private var placeJob: Job? = null
+    private var searchJob: Job? = null
 
     private val _uiState = MutableStateFlow(
         PlannerUiState(cameraFocus = CameraFocus.Point(OverviewCenter, OverviewZoom, cameraRequests)),
@@ -108,7 +140,58 @@ class PlannerViewModel @Inject constructor(
             PlannerAction.StartMission -> startMission()
             PlannerAction.LocateMe -> locateMe()
             PlannerAction.MissionOpened -> onMissionOpened()
+            PlannerAction.OpenSearch -> _uiState.update { it.copy(search = it.search ?: PlaceSearchState()) }
+            PlannerAction.CloseSearch -> closeSearch()
+            is PlannerAction.SearchQueryChanged -> onSearchQueryChanged(action.query)
+            is PlannerAction.PlaceSelected -> onPlaceSelected(action.place)
         }
+    }
+
+    private fun closeSearch() {
+        searchJob?.cancel()
+        _uiState.update { it.copy(search = null) }
+    }
+
+    /** Waits for a typing pause before asking the service, which is shared and rate limited. */
+    private fun onSearchQueryChanged(query: String) {
+        searchJob?.cancel()
+        val searchable = PlaceSearchState(query = query).isSearchable
+        _uiState.update { state ->
+            val search = state.search ?: return@update state
+            state.copy(
+                search = if (searchable) {
+                    search.copy(query = query, isLoading = true, failed = false)
+                } else {
+                    PlaceSearchState(query = query)
+                },
+            )
+        }
+        if (!searchable) return
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MILLIS)
+            val result = placeSearch.search(query, near = _uiState.value.userLocation)
+            _uiState.update { state ->
+                val search = state.search?.takeIf { it.query == query } ?: return@update state
+                state.copy(
+                    search = search.copy(
+                        results = result.getOrDefault(emptyList()),
+                        isLoading = false,
+                        failed = result.isFailure,
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun onPlaceSelected(place: PlaceSuggestion) {
+        searchJob?.cancel()
+        cameraRequests++
+        val focus = if (place.bounds.size >= 2) {
+            CameraFocus.Bounds(place.bounds, cameraRequests)
+        } else {
+            CameraFocus.Point(place.point, PlaceZoom, cameraRequests)
+        }
+        _uiState.update { it.copy(search = null, cameraFocus = focus) }
     }
 
     /** The line now lives in its mission; back on the planner the user starts with a clean map. */
@@ -120,6 +203,11 @@ class PlannerViewModel @Inject constructor(
     private fun onMapTapped(point: GeoPoint) {
         val state = _uiState.value
         if (state.isCreatingMission) return
+        // A tap next to the open suggestions only dismisses them; it must not set A by accident.
+        if (state.search != null) {
+            closeSearch()
+            return
+        }
         val start = state.start
         when {
             start == null || state.end != null -> resetLine(newStart = point)
@@ -188,6 +276,10 @@ class PlannerViewModel @Inject constructor(
         val OverviewCenter = GeoPoint(latitude = 51.16, longitude = 10.45)
         const val OverviewZoom = 4.5
         const val LocatedZoom = 15.0
+
+        /** For places without an area, such as an address or a landmark. */
+        const val PlaceZoom = 16.0
+        const val SEARCH_DEBOUNCE_MILLIS = 350L
         const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }

@@ -10,6 +10,8 @@ object CrowlineIcons {
 
     @DrawableRes val Back: Int = R.drawable.crowline_ic_back
 
+    @DrawableRes val Close: Int = R.drawable.crowline_ic_close
+
     @DrawableRes val Delete: Int = R.drawable.crowline_ic_delete
 
     @DrawableRes val Expand: Int = R.drawable.crowline_ic_expand
@@ -25,6 +27,8 @@ object CrowlineIcons {
     @DrawableRes val Place: Int = R.drawable.crowline_ic_place
 
     @DrawableRes val Play: Int = R.drawable.crowline_ic_play
+
+    @DrawableRes val Search: Int = R.drawable.crowline_ic_search
 
     @DrawableRes val Settings: Int = R.drawable.crowline_ic_settings
 

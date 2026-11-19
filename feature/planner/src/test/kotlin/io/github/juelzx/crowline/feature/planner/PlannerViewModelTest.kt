@@ -6,22 +6,29 @@ import io.github.juelzx.crowline.core.domain.usecase.ResolvePlaceLabelUseCase
 import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.model.GeoPoint
 import io.github.juelzx.crowline.core.model.LocationSample
+import io.github.juelzx.crowline.core.model.PlaceSuggestion
 import io.github.juelzx.crowline.core.testing.FakeLocationSettings
 import io.github.juelzx.crowline.core.testing.FakeLocationTracker
 import io.github.juelzx.crowline.core.testing.FakeMissionRepository
+import io.github.juelzx.crowline.core.testing.FakePlaceSearch
 import io.github.juelzx.crowline.core.testing.FakeReverseGeocoder
 import io.github.juelzx.crowline.core.testing.FakeRouteRepository
 import io.github.juelzx.crowline.core.testing.FakeTrackingController
 import io.github.juelzx.crowline.core.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PlannerViewModelTest {
 
     @get:Rule
@@ -36,6 +43,13 @@ class PlannerViewModelTest {
     private val routes = FakeRouteRepository()
     private val missions = FakeMissionRepository()
     private val tracking = FakeTrackingController()
+    private val bremen = PlaceSuggestion(
+        name = "Bremen",
+        point = GeoPoint(53.08, 8.80),
+        country = "Deutschland",
+        bounds = listOf(GeoPoint(53.23, 8.48), GeoPoint(53.01, 8.99)),
+    )
+    private val placeSearch = FakePlaceSearch(listOf(bremen))
 
     // Lazy: the ViewModel scope must be created after the rule has replaced Dispatchers.Main.
     private val viewModel by lazy {
@@ -45,6 +59,7 @@ class PlannerViewModelTest {
             resolvePlaceLabel = ResolvePlaceLabelUseCase(geocoder),
             createLineMission = CreateLineMissionUseCase(routes, missions),
             trackingController = tracking,
+            placeSearch = placeSearch,
         )
     }
 
@@ -184,5 +199,64 @@ class PlannerViewModelTest {
 
         tracking.pause()
         assertNull(viewModel.runningMissionId.value)
+    }
+
+    @Test
+    fun `typing searches after a pause and only once`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.onAction(PlannerAction.OpenSearch)
+
+        viewModel.onAction(PlannerAction.SearchQueryChanged("br"))
+        viewModel.onAction(PlannerAction.SearchQueryChanged("bre"))
+        assertTrue(state.search!!.isLoading)
+        advanceTimeBy(PlannerViewModel.SEARCH_DEBOUNCE_MILLIS - 1)
+        assertTrue(placeSearch.queries.isEmpty())
+
+        advanceUntilIdle()
+        assertEquals(listOf("bre"), placeSearch.queries)
+        assertEquals(listOf(bremen), state.search!!.results)
+        assertEquals(false, state.search!!.isLoading)
+    }
+
+    @Test
+    fun `a single letter is not sent`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.onAction(PlannerAction.OpenSearch)
+
+        viewModel.onAction(PlannerAction.SearchQueryChanged("b"))
+        advanceUntilIdle()
+
+        assertTrue(placeSearch.queries.isEmpty())
+        assertEquals(PlaceSearchState(query = "b"), state.search)
+    }
+
+    @Test
+    fun `an unreachable service is reported, not shown as no results`() = runTest(mainDispatcherRule.dispatcher) {
+        placeSearch.failing = true
+        viewModel.onAction(PlannerAction.OpenSearch)
+
+        viewModel.onAction(PlannerAction.SearchQueryChanged("bre"))
+        advanceUntilIdle()
+
+        assertTrue(state.search!!.failed)
+    }
+
+    @Test
+    fun `choosing a place closes the search and fits the map to it`() = runTest(mainDispatcherRule.dispatcher) {
+        viewModel.onAction(PlannerAction.OpenSearch)
+
+        viewModel.onAction(PlannerAction.PlaceSelected(bremen))
+
+        assertNull(state.search)
+        assertEquals(bremen.bounds, (state.cameraFocus as CameraFocus.Bounds).points)
+        assertEquals(PlannerStep.PLACE_START, state.step)
+    }
+
+    @Test
+    fun `a map tap while searching only closes the search`() {
+        viewModel.onAction(PlannerAction.OpenSearch)
+
+        tap(a)
+
+        assertNull(state.search)
+        assertNull(state.start)
     }
 }

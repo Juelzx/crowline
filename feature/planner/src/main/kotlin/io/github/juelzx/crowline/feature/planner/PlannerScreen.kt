@@ -3,6 +3,7 @@ package io.github.juelzx.crowline.feature.planner
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -142,16 +143,31 @@ internal fun PlannerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            PlannerTopBar(onOpenHistory = onOpenHistory, onOpenSettings = onOpenSettings)
-            PlannerBanners(
-                locationEnabled = locationEnabled,
-                runningMissionId = runningMissionId,
-                onOpenMission = onOpenMission,
-            )
-            when (uiState.step) {
-                PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
-                PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))
-                PlannerStep.REVIEW -> Unit
+            val search = uiState.search
+            if (search != null) {
+                BackHandler { onAction(PlannerAction.CloseSearch) }
+                PlaceSearchBar(
+                    state = search,
+                    onQueryChange = { query -> onAction(PlannerAction.SearchQueryChanged(query)) },
+                    onClose = { onAction(PlannerAction.CloseSearch) },
+                    onSelect = { place -> onAction(PlannerAction.PlaceSelected(place)) },
+                )
+            } else {
+                PlannerTopBar(
+                    onOpenSearch = { onAction(PlannerAction.OpenSearch) },
+                    onOpenHistory = onOpenHistory,
+                    onOpenSettings = onOpenSettings,
+                )
+                PlannerBanners(
+                    locationEnabled = locationEnabled,
+                    runningMissionId = runningMissionId,
+                    onOpenMission = onOpenMission,
+                )
+                when (uiState.step) {
+                    PlannerStep.PLACE_START -> HintChip(stringResource(R.string.feature_planner_hint_start))
+                    PlannerStep.PLACE_END -> HintChip(stringResource(R.string.feature_planner_hint_end))
+                    PlannerStep.REVIEW -> Unit
+                }
             }
         }
 
@@ -204,7 +220,12 @@ private fun PlannerBanners(locationEnabled: Boolean, runningMissionId: Long?, on
 }
 
 @Composable
-private fun PlannerTopBar(onOpenHistory: () -> Unit, onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+private fun PlannerTopBar(
+    onOpenSearch: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(
         shape = RoundedCornerShape(18.dp),
         shadowElevation = 6.dp,
@@ -226,6 +247,12 @@ private fun PlannerTopBar(onOpenHistory: () -> Unit, onOpenSettings: () -> Unit,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
+            IconButton(onClick = onOpenSearch) {
+                Icon(
+                    painter = painterResource(CrowlineIcons.Search),
+                    contentDescription = stringResource(R.string.feature_planner_search_open),
+                )
+            }
             IconButton(onClick = onOpenHistory) {
                 Icon(
                     painter = painterResource(CrowlineIcons.History),

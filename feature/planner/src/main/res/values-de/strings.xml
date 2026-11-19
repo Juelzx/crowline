@@ -7,6 +7,12 @@
     <string name="feature_planner_mission_running">Eine Mission wird gerade aufgezeichnet.</string>
     <string name="feature_planner_open_mission">Öffnen</string>
     <string name="feature_planner_open_settings">Einstellungen</string>
+    <string name="feature_planner_search_open">Ort suchen</string>
+    <string name="feature_planner_search_placeholder">Ort, PLZ oder Adresse</string>
+    <string name="feature_planner_search_close">Suche schließen</string>
+    <string name="feature_planner_search_clear">Eingabe löschen</string>
+    <string name="feature_planner_search_empty">Keine Orte gefunden</string>
+    <string name="feature_planner_search_failed">Suche nicht möglich. Bist du online?</string>
     <string name="feature_planner_hint_start">Tippe auf die Karte, um Start A zu setzen</string>
     <string name="feature_planner_hint_end">Jetzt Ziel B antippen</string>
     <string name="feature_planner_name_label">Eigener Name</string>
