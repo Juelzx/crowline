@@ -140,6 +140,7 @@ private fun SectionTabs(selected: HistorySection, onSelect: (HistorySection) -> 
             Tab(
                 selected = section == selected,
                 onClick = { onSelect(section) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 text = {
                     Text(
                         text = stringResource(

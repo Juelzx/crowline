@@ -81,6 +81,8 @@ data class PlannerUiState(
     /** Name the saved route has; a different [name] can be saved again. */
     val savedName: String? = null,
     val isSaving: Boolean = false,
+    /** Set once a save went through; the UI confirms it, then sends [PlannerAction.SavedNoticeShown]. */
+    val showSavedNotice: Boolean = false,
 ) {
     /** Nothing left to save: the line is saved under its current name. */
     val isSaved: Boolean
@@ -116,6 +118,8 @@ sealed interface PlannerAction {
 
     /** Shows a saved route on the map, ready to start or rename. */
     data class OpenRoute(val routeId: Long) : PlannerAction
+
+    data object SavedNoticeShown : PlannerAction
 
     /** Location permission is available: show and center on the user's position. */
     data object LocateMe : PlannerAction
@@ -170,6 +174,7 @@ class PlannerViewModel @Inject constructor(
             PlannerAction.StartMission -> startMission()
             PlannerAction.SaveRoute -> saveRoute()
             is PlannerAction.OpenRoute -> openRoute(action.routeId)
+            PlannerAction.SavedNoticeShown -> _uiState.update { it.copy(showSavedNotice = false) }
             PlannerAction.LocateMe -> locateMe()
             // The line now lives in its mission; back on the planner the user starts with a clean map.
             PlannerAction.MissionOpened -> {
@@ -297,7 +302,12 @@ class PlannerViewModel @Inject constructor(
             placeJob?.join()
             val placeLabel = (_uiState.value.place as? PlaceLabelState.Resolved)?.label
             val routeId = saveRouteUseCase(state.savedRouteId, state.name, start, end, placeLabel)
-            _uiState.update { it.copy(isSaving = false, savedRouteId = routeId, savedName = state.name.trim()) }
+            _uiState.update { it.copy(
+                    isSaving = false,
+                    savedRouteId = routeId,
+                    savedName = state.name.trim(),
+                    showSavedNotice = true,
+                ) }
         }
     }
 

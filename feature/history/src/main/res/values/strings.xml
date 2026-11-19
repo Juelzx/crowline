@@ -43,14 +43,14 @@
     <string name="feature_history_delete_dismiss">Cancel</string>
     <string name="feature_history_delete_hint">Long-press a mission to delete it.</string>
 
-    <string name="feature_history_routes_empty">No saved routes yet. Set A and B on the map and tap Save to keep a line for later.</string>
+    <string name="feature_history_routes_empty">No saved routes yet. Set A and B on the map and tap the bookmark to keep a line for later.</string>
     <string name="feature_history_route_meta">Saved %1$s · %2$s</string>
     <plurals name="feature_history_route_attempts">
         <item quantity="one">%d attempt</item>
         <item quantity="other">%d attempts</item>
     </plurals>
     <string name="feature_history_route_not_walked">Not walked yet</string>
-    <string name="feature_history_route_open">Show on map →</string>
+    <string name="feature_history_route_open">Open →</string>
     <string name="feature_history_route_remove">Remove route</string>
     <string name="feature_history_route_remove_title">Remove route?</string>
     <string name="feature_history_route_remove_text">The route disappears from your saved routes. Missions already walked on it stay in the list.</string>

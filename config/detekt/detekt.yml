@@ -14,6 +14,9 @@ complexity:
     ignoreAnnotated: ['Composable', 'Inject', 'AssistedInject']
   LongMethod:
     ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    # MVI reducers dispatch every action in one `when`; single-call branches add no real complexity.
+    ignoreSimpleWhenEntries: true
 
 style:
   MagicNumber:

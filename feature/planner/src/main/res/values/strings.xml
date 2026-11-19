@@ -30,6 +30,7 @@
     <string name="feature_planner_start_mission">Start mission</string>
     <string name="feature_planner_save">Save</string>
     <string name="feature_planner_saved">Saved</string>
+    <string name="feature_planner_saved_notice">Route saved. Find it under My lines › Routes.</string>
     <!-- 16-wind compass rose starting at north, clockwise. -->
     <string-array name="feature_planner_compass_points">
         <item>N</item>

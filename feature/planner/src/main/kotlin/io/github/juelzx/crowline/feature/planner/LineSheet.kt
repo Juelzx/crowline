@@ -2,7 +2,6 @@ package io.github.juelzx.crowline.feature.planner
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,8 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -141,7 +140,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
     }
 }
 
-/** Discard (icon only, so the labels of the other two fit on one line), save and start. */
+/** Discard and save as icons, so the start button keeps its label on one line. */
 @Composable
 private fun SheetButtons(uiState: PlannerUiState, onAction: (PlannerAction) -> Unit, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
@@ -155,19 +154,12 @@ private fun SheetButtons(uiState: PlannerUiState, onAction: (PlannerAction) -> U
                 contentDescription = stringResource(R.string.feature_planner_reset),
             )
         }
-        SaveButton(
-            uiState = uiState,
-            onClick = { onAction(PlannerAction.SaveRoute) },
-            modifier = Modifier
-                .weight(1.1f)
-                .height(52.dp),
-        )
+        SaveButton(uiState = uiState, onClick = { onAction(PlannerAction.SaveRoute) })
         Button(
             onClick = { onAction(PlannerAction.StartMission) },
             enabled = !uiState.isBusy,
-            contentPadding = CompactButtonPadding,
             modifier = Modifier
-                .weight(1.4f)
+                .weight(1f)
                 .height(52.dp),
         ) {
             if (uiState.isCreatingMission) {
@@ -185,32 +177,25 @@ private fun SheetButtons(uiState: PlannerUiState, onAction: (PlannerAction) -> U
     }
 }
 
-/** Shows "saved" once nothing is left to save; renaming a saved route makes it savable again. */
+/** Shows a check once nothing is left to save; renaming a saved route makes it savable again. */
 @Composable
 private fun SaveButton(uiState: PlannerUiState, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(
+    OutlinedIconButton(
         onClick = onClick,
-        enabled = uiState.canSave,
-        contentPadding = CompactButtonPadding,
-        modifier = modifier,
+        // Stays enabled when saved, so the check keeps its color; saving again is ignored then.
+        enabled = !uiState.isBusy,
+        modifier = modifier.size(52.dp),
     ) {
         if (uiState.isSaving) {
             CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
         } else {
             Icon(
                 painter = painterResource(if (uiState.isSaved) CrowlineIcons.Check else CrowlineIcons.Bookmark),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                text = stringResource(
+                contentDescription = stringResource(
                     if (uiState.isSaved) R.string.feature_planner_saved else R.string.feature_planner_save,
                 ),
-                maxLines = 1,
+                tint = if (uiState.isSaved) MaterialTheme.colorScheme.primary else LocalContentColor.current,
             )
         }
     }
 }
-
-private val CompactButtonPadding = PaddingValues(horizontal = 12.dp)

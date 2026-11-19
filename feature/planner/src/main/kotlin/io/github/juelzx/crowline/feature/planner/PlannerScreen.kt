@@ -3,6 +3,7 @@ package io.github.juelzx.crowline.feature.planner
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,8 +49,12 @@ import io.github.juelzx.crowline.core.designsystem.component.BannerTone
 import io.github.juelzx.crowline.core.designsystem.component.SystemSettings
 import io.github.juelzx.crowline.core.designsystem.icon.CrowlineIcons
 import io.github.juelzx.crowline.core.designsystem.theme.CrowlineTheme
+import io.github.juelzx.crowline.core.map.CameraFocus
 import io.github.juelzx.crowline.core.map.CrowlineMap
 import io.github.juelzx.crowline.core.model.GeoPoint
+
+/** Room the floating top bar takes from the map. */
+private val TopBarInset = 72.dp
 
 private val LocationPermissions = arrayOf(
     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -89,6 +94,14 @@ internal fun PlannerRoute(
         if (!initialFocusDone) {
             initialFocusDone = true
             if (routeId != null) viewModel.onAction(PlannerAction.OpenRoute(routeId)) else locateMe()
+        }
+    }
+
+    // Also says where saved routes are found, which the icon alone does not.
+    LaunchedEffect(uiState.showSavedNotice) {
+        if (uiState.showSavedNotice) {
+            Toast.makeText(context, R.string.feature_planner_saved_notice, Toast.LENGTH_SHORT).show()
+            viewModel.onAction(PlannerAction.SavedNoticeShown)
         }
     }
 
@@ -132,8 +145,9 @@ internal fun PlannerScreen(
             start = uiState.start,
             end = uiState.end,
             userLocation = uiState.userLocation,
-            cameraFocus = uiState.cameraFocus,
-            contentPadding = PaddingValues(bottom = bottomInset),
+            // A saved route is fitted between top bar and sheet, so it waits until the sheet is measured.
+            cameraFocus = uiState.cameraFocus.takeUnless { it is CameraFocus.Bounds && bottomInset == 0.dp },
+            contentPadding = PaddingValues(top = TopBarInset, bottom = bottomInset),
             onMapClick = { point -> onAction(PlannerAction.MapTapped(point)) },
             modifier = Modifier.fillMaxSize(),
         )

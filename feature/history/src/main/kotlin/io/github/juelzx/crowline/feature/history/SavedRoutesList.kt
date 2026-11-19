@@ -144,6 +144,8 @@ private fun RouteCard(item: SavedRouteItem, onClick: () -> Unit, onLongClick: ()
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 Text(

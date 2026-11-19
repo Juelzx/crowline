@@ -27,6 +27,7 @@
     <string name="feature_planner_start_mission">Mission starten</string>
     <string name="feature_planner_save">Speichern</string>
     <string name="feature_planner_saved">Gespeichert</string>
+    <string name="feature_planner_saved_notice">Route gespeichert. Du findest sie unter Meine Linien › Routen.</string>
     <string-array name="feature_planner_compass_points">
         <item>N</item>
         <item>NNO</item>
