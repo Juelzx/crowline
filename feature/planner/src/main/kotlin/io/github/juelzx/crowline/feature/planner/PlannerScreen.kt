@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -206,6 +207,9 @@ internal fun PlannerScreen(
                 onAction = onAction,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    // Edge-to-edge windows are not resized for the keyboard, so the sheet rises above it
+                    // itself; the map stays put underneath.
+                    .imePadding()
                     .onSizeChanged { size -> sheetHeight = with(density) { size.height.toDp() } },
             )
         }
